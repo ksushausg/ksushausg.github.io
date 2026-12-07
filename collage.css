@@ -1,0 +1,58 @@
+/* A paper dossier on a black desk, with loose movable artifacts. */
+#case.collage-case{background:#070707;overflow:hidden}
+#case.collage-case #desk{cursor:default;transition:opacity .22s}
+#case.collage-case.is-focusing #desk,#case.collage-case.is-focusing>#case-close{opacity:0}
+#case.collage-case .case-file{inset:76px max(24px,calc((100vw - 1260px)/2)) 45px}
+#case.collage-case .dossier-paper{display:block;left:6%;top:0;width:58%;min-height:76%;max-height:100%;transform:rotate(-2deg);padding:32px 38px 45px;font-size:clamp(13px,1vw,16px);line-height:1.45;box-shadow:0 14px 38px #0008;background-color:#e9e6d8}
+#case.collage-case .dossier-paper h1{font-size:clamp(28px,3vw,46px);font-weight:500;line-height:1.06;margin-bottom:22px}
+#case.collage-case .dossier-paper dl{font-size:11px;padding:12px 0}
+#case.collage-case .dossier-section{padding:13px 0}
+#case.collage-case .artifact-field{inset:0;perspective:none;pointer-events:none}
+#case.collage-case .case-artifact{position:absolute;inset:auto;left:var(--left);top:var(--top);width:var(--width);height:var(--height);visibility:visible;opacity:1;pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px)) rotate(var(--rotation));animation:collage-land .45s both;animation-delay:var(--arrival);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#case.collage-case .case-artifact.is-dragging{cursor:grabbing;animation:none;filter:drop-shadow(0 15px 12px rgb(0 0 0 / 5%))}
+#case.collage-case .case-picture{height:100%;width:100%;justify-content:center;overflow:visible}
+#case.collage-case .image-frame{width:100%;height:calc(100% - 24px);aspect-ratio:auto;flex:1;min-height:0}
+#case.collage-case .picture-zoom{cursor:grab;touch-action:none}
+#case.collage-case .picture-zoom img{height:100%;max-height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgb(0 0 0 / 5%))}
+#case.collage-case .case-picture figcaption{font-size:10px;letter-spacing:.06em;margin-top:5px;background:#070707;align-self:center}
+#case.collage-case .case-comparison{height:100%;gap:5px}
+#case.collage-case .case-comparison>div{height:100%;min-height:0}
+#case.collage-case .case-comparison>h2{font-size:11px;margin-bottom:4px}
+#case.collage-case .case-comparison .case-picture{min-height:0}
+#case.collage-case .floating-note{font-size:12px;padding:15px 20px;max-height:100%;overflow:auto}
+#case.collage-case .case-artifact.is-sticker{width:var(--width);height:var(--height)}
+#case.collage-case .journal-artifact{height:100%}
+#case.collage-case .journal-book{height:100%;display:flex;flex-direction:column;justify-content:center}
+#case.collage-case .book-stage{height:calc(100% - 30px);max-height:100%;width:100%;min-height:0}
+#case.collage-case .book-controls{flex:none;margin-top:8px}
+#case.collage-case .book-position{font-size:11px}
+#case.collage-case .case-navigation{z-index:500}
+.image-lightbox{background:#070707}
+.image-lightbox::backdrop{background:#070707}
+@keyframes collage-land{from{opacity:0;transform:translate(var(--drag-x,0px),calc(var(--drag-y,0px) - 24px)) rotate(calc(var(--rotation) - 4deg)) scale(1.04)}to{opacity:1;transform:translate(var(--drag-x,0px),var(--drag-y,0px)) rotate(var(--rotation))}}
+@media(max-width:700px){
+ #case.collage-case{overflow:auto}
+ #case.collage-case #desk{height:auto;min-height:100dvh;padding:70px 20px 45px}
+ #case.collage-case .case-file{position:relative;inset:auto;min-height:70vh}
+ #case.collage-case .dossier-paper{position:relative;left:auto;top:auto;width:94%;margin:auto;max-height:none;padding:25px 24px 45px;font-size:14px;opacity:1;pointer-events:auto;transform:rotate(-1deg)}
+ #case.collage-case .artifact-field{position:relative;inset:auto;display:grid;grid-template-columns:1fr 1fr;gap:28px 14px;margin:-16px 0 0;pointer-events:none}
+ #case.collage-case .case-artifact{position:relative;left:auto;top:auto;width:100%;height:230px;grid-column:span 2}
+ #case.collage-case .case-artifact.is-sticker{width:100%;height:180px;grid-column:span 1}
+ #case.collage-case .case-artifact.is-book{height:330px}
+}
+@media(prefers-reduced-motion:reduce){#case.collage-case .case-artifact{animation:none}#case.collage-case #desk{transition:none}}
+
+#case.collage-case .case-desk.text-only .dossier-paper{left:18%;width:64%;transform:rotate(-2deg)}
+@media(max-width:700px){#case.collage-case .case-desk.text-only .dossier-paper{left:auto;width:94%;transform:rotate(-1deg)}}
+
+#case.collage-case .artifact-focus{position:absolute;bottom:-8px;right:0;font-size:22px;padding:6px;color:#eee;background:#070707;z-index:5}
+.image-lightbox.has-live-artifact>img{display:none}
+.focused-artifact{width:min(100%,1000px);height:100%;margin:auto;display:flex;align-items:center;justify-content:center;cursor:auto;color:#eee}
+.focused-artifact .journal-artifact,.focused-artifact .journal-book{width:100%;height:100%}
+.focused-artifact .journal-book{display:flex;flex-direction:column;justify-content:center}
+.focused-artifact .book-stage{height:calc(100% - 50px);min-height:0}
+.focused-artifact .floating-note{width:min(640px,95%);max-height:90%;overflow:auto;font-size:18px}
+
+.journal-book[hidden],.journal-cover-open[hidden]{display:none!important}
+.journal-cover-open{display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:zoom-in;touch-action:none}
+.journal-cover-open img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 8px rgb(0 0 0 / 5%))}

@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как правильно прогуливать работу</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root {
+  --ink: #000000;
+  --acid: #C8FF00;
+  --pink: #FF1F8E;
+  --pink-soft: #F5A3C7;
+  --paper: #FFFFFF;
+  --display: "Unbounded", "Arial Black", Impact, sans-serif;
+  --body: "Golos Text", "Segoe UI", Roboto, Arial, sans-serif;
+  --measure: 34rem;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 1.125rem; line-height: 1.6; overflow-x: hidden; }
+svg { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 4px solid var(--pink); outline-offset: 4px; }
+
+/* sticker = black block with acid outline, like the icons */
+.sticker {
+  display: inline-block; background: var(--ink); color: var(--acid);
+  border: 8px solid var(--acid); border-radius: 6px 14px 4px 18px;
+  padding: .1em .35em .15em; white-space: nowrap; --amp: 11px; --sway: 4px; --spin: 1.1deg;
+}
+
+/* HERO */
+.hero { overflow-x: clip; position: relative; min-height: 100svh; display: grid; place-items: center; padding: 6rem 1.25rem 5rem; }
+.hero__title { font-family: var(--display); font-weight: 900; font-size: min(7rem, calc((100vw - 90px) / 10.8)); line-height: 1.02; margin: 0; text-align: center; letter-spacing: -.02em; position: relative; z-index: 2; }
+.hero__title .sticker:nth-child(1) { --rot: -3deg; }
+.hero__title .sticker:nth-child(3) { --rot: 2deg; margin-top: .12em; }
+.hero__title .sticker:nth-child(5) { --rot: -1.5deg; margin-top: .12em; background: var(--pink-soft); color: var(--ink); border-color: var(--pink); }
+.hero__lead { max-width: var(--measure); margin: 2.5rem auto 0; text-align: center; font-size: 1.25rem; position: relative; z-index: 2; background: var(--paper); }
+.float { position: absolute; width: clamp(90px, 13vw, 180px); z-index: 1; --amp: 26px; --sway: 9px; --spin: 4deg; }
+.f0 { top: 4%; left: 5%; --rot: -12deg; }
+.f1 { top: 6%; right: 6%; --rot: 10deg; }
+.f2 { bottom: 6%; left: 8%; --rot: 8deg; }
+.f3 { bottom: 10%; right: 4%; --rot: -8deg; }
+.f4 { top: 42%; right: 1%; --rot: 14deg; width: clamp(70px, 8vw, 120px); }
+@media (max-width: 700px) { .f4, .f2 { display: none; } .hero { padding-top: 8rem; } }
+.scroll-hint { position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%); font-family: var(--display); font-size: .85rem; z-index: 2; white-space: nowrap; }
+
+/* EPIGRAPH */
+.epigraph { background: var(--ink); color: var(--paper); padding: 5rem 1.25rem; border-top: 10px solid var(--acid); border-bottom: 10px solid var(--acid); }
+.epigraph blockquote { max-width: var(--measure); margin: 0 auto; font-family: var(--display); font-weight: 600; font-size: clamp(1.2rem, 2.6vw, 1.7rem); line-height: 1.45; }
+.epigraph blockquote em { color: var(--acid); font-style: normal; }
+.epigraph cite { display: block; margin-top: 1.5rem; font-family: var(--body); font-style: normal; font-size: 1rem; color: var(--pink-soft); }
+
+/* TIPS */
+.tips { max-width: 72rem; margin: 0 auto; padding: 5rem 1.25rem 2rem; }
+.tip { display: grid; grid-template-columns: minmax(160px, 320px) 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; padding: 3.5rem 0; }
+.tip--right { grid-template-columns: 1fr minmax(160px, 320px); }
+.tip--right .tip__art { order: 2; }
+.tip__art { position: relative; --amp: 22px; --sway: 8px; --spin: 3.2deg; }
+.tip__art svg { width: 100%; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.tip--left .tip__art svg { transform: rotate(-4deg); }
+.tip--right .tip__art svg { transform: rotate(4deg); }
+.tip:hover .tip__art svg { transform: rotate(0deg) scale(1.06); }
+.tip__text { max-width: var(--measure); }
+.tip__num { margin: 0 0 .6rem; font-weight: 600; color: var(--pink); }
+.tip h2 { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 3.6vw, 2.8rem); line-height: 1.08; margin: 0 0 1.2rem; letter-spacing: -.015em; }
+.tip__note { position: relative; margin-top: 1.4rem; padding: .9rem 1.1rem; background: var(--acid); border-radius: 4px 12px 6px 14px; font-weight: 500; --rot: -.6deg; --amp: 9px; --sway: 4px; --spin: .9deg; }
+@media (max-width: 760px) {
+  .tip, .tip--right { grid-template-columns: 1fr; padding: 2.5rem 0; }
+  .tip--right .tip__art { order: 0; }
+  .tip__art { width: 58%; max-width: 240px; }
+}
+
+/* EXCUSE GENERATOR */
+.excuse { padding: 5rem 1.25rem 6rem; overflow-x: clip; }
+.excuse__box { max-width: 46rem; margin: 0 auto; background: var(--ink); color: var(--paper); border: 12px solid var(--acid); border-radius: 10px 26px 8px 30px; padding: clamp(1.75rem, 5vw, 3.5rem); position: relative; transform: rotate(-1deg); }
+.excuse__box > svg { position: absolute; width: clamp(110px, 18vw, 170px); top: -70px; right: -30px; transform: rotate(12deg); }
+.excuse h2 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3.6vw, 2.5rem); line-height: 1.1; margin: 0 0 .8rem; color: var(--acid); max-width: 20ch; }
+.excuse__out { min-height: 4.2em; margin: 1.8rem 0; font-family: var(--display); font-weight: 600; font-size: clamp(1.15rem, 2.6vw, 1.6rem); line-height: 1.35; }
+.excuse button { font: 800 1.05rem var(--display); background: var(--pink-soft); color: var(--ink); border: 6px solid var(--pink); border-radius: 6px 16px 6px 18px; padding: .8rem 1.4rem; cursor: pointer; transition: transform .15s; }
+.excuse button:hover { transform: rotate(-2deg) scale(1.04); }
+.excuse button:active { transform: scale(.96); }
+
+/* FOOTER */
+footer { background: var(--acid); padding: 3rem 1.25rem; }
+footer p { max-width: var(--measure); margin: 0 auto; font-weight: 500; }
+
+
+/* СТИКЕРЫ: перетаскивание + парение.
+   Позиция после перетаскивания живёт в translate/rotate, парение — в transform.
+   Свойства независимы, поэтому анимация и перетаскивание не мешают друг другу. */
+.drag {
+  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+  translate: var(--dx, 0px) var(--dy, 0px);
+  rotate: var(--rot, 0deg);
+  animation: bob var(--dur, 4s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bob {
+  from { transform: translate(calc(var(--sway, 6px) * -1), 0) rotate(calc(var(--spin, 1deg) * -1)); }
+  to   { transform: translate(var(--sway, 6px), calc(var(--amp, 8px) * -1)) rotate(var(--spin, 1deg)); }
+}
+.drag:active { cursor: grabbing; }
+.drag.dragging { animation-play-state: paused; }
+.drag.dragging svg { transition: none !important; }
+.drag:focus-visible { outline: 4px solid var(--pink); outline-offset: 6px; }
+/* Кулер и кружка стоят на верхней кромке заголовка.
+   Под них зарезервирован отступ, иначе на невысоких экранах их срезает. */
+.hero__head { --st: clamp(90px, 13vw, 170px); position: relative; padding-top: calc(var(--st) - 16px); }
+.hero__head .float { position: absolute; top: auto; width: var(--st); bottom: calc(100% - var(--st) + 16px); }
+.hero__head .f0 { left: 1%; }
+.hero__head .f1 { right: 1%; }
+
+/* БИБЛИОТЕКА */
+.lib { padding: 5rem 1.25rem 6rem; overflow-x: clip; }
+.lib__box {
+  max-width: 67rem; margin: 0 auto; background: var(--ink); color: var(--paper);
+  border: 12px solid var(--acid); border-radius: 10px 26px 8px 30px;
+  padding: clamp(1.75rem, 5vw, 3.5rem); position: relative;
+}
+.lib__sticker { position: absolute; z-index: 20; width: clamp(110px, 18vw, 170px); top: -132px; right: -18px; --rot: 12deg; --amp: 24px; --sway: 8px; --spin: 3.5deg; }
+.lib h2 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3.6vw, 2.5rem); line-height: 1.1; margin: 0 0 .8rem; color: var(--acid); max-width: 18ch; }
+.lib__lead { max-width: 44ch; margin: 0 0 2rem; }
+.rules { border: 3px solid var(--acid); border-radius: 6px 16px 6px 18px; padding: 1rem 1.2rem 1.1rem; margin: 0 0 2rem; max-width: 46rem; }
+.rules p { margin: 0 0 .6rem; font-weight: 600; color: var(--acid); }
+.rules ol { margin: 0; padding-left: 1.2rem; }
+.rules li { margin-bottom: .35rem; }
+.rules li:last-child { margin-bottom: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; align-items: center; }
+.chips__label { margin: 0 .2rem 0 0; font-size: .9rem; opacity: .8; }
+.lib .chip {
+  font: 500 .95rem var(--body); cursor: pointer; background: transparent; color: var(--paper);
+  border: 3px solid var(--acid); border-radius: 4px 12px 4px 14px; padding: .35rem .75rem;
+}
+.lib .chip span { opacity: .65; }
+.lib .chip:hover { background: rgba(200,255,0,.15); }
+.lib .chip[aria-pressed="true"] { background: var(--acid); color: var(--ink); }
+.lib .chip[aria-pressed="true"] span { opacity: .6; }
+.lib .rnd {
+  font: 800 1rem var(--display); background: var(--pink-soft); color: var(--ink);
+  border: 5px solid var(--pink); border-radius: 6px 16px 6px 18px; padding: .6rem 1.1rem;
+  cursor: pointer; margin: 0 0 2rem;
+}
+.lib .rnd:hover { transform: rotate(-1.5deg) scale(1.03); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--paper); color: var(--ink); border-radius: 6px 18px 6px 20px; padding: 1.1rem 1.2rem; }
+.card[hidden] { display: none; }
+.card.hit { outline: 6px solid var(--pink); outline-offset: 4px; }
+.card__cat { margin: 0 0 .5rem; font-weight: 600; font-size: .9rem; color: #A8007A; }
+.card__msg { margin: 0 0 .9rem; font-size: 1.08rem; line-height: 1.45; }
+.meter { display: flex; align-items: center; gap: .6rem; margin: 0 0 .45rem; }
+.meter--fun { margin-bottom: .8rem; }
+.meter--fun .bar i { background: var(--pink); }
+.meter b { font: 800 .78rem var(--display); white-space: nowrap; }
+.bar { flex: 1; height: 12px; background: #ECECEC; border-radius: 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--acid); }
+.card .meta { margin: 0 0 .4rem; font-size: .95rem; line-height: 1.45; }
+.card .meta b { font-weight: 600; }
+.lib .copy {
+  margin-top: .7rem; font: 600 .95rem var(--body); cursor: pointer;
+  background: var(--pink-soft); color: var(--ink);
+  border: 3px solid var(--pink); border-radius: 4px 12px 4px 14px; padding: .35rem .9rem;
+}
+.more-wrap { margin-top: 1.4rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.lib .more {
+  font: 800 1rem var(--display); background: transparent; color: var(--acid);
+  border: 5px solid var(--acid); border-radius: 6px 16px 6px 18px; padding: .55rem 1.1rem; cursor: pointer;
+}
+.lib .more:hover { background: var(--acid); color: var(--ink); }
+.lib .more[hidden] { display: none; }
+.count { margin: 0; opacity: .8; }
+.empty { margin: 1rem 0 0; }
+/* Боковые отступы страницы */
+.hero, .epigraph, .tips, .lib, footer { padding-left: 2.5rem; padding-right: 2.5rem; }
+
+
+/* Подвал по центру */
+footer { text-align: center; }
+
+/* Контакты */
+.pack { margin-top: 1.6rem; font-weight: 500; }
+.pack a {
+  display: inline-block; background: var(--ink); color: var(--acid);
+  border: 4px solid var(--ink); border-radius: 6px 16px 5px 18px;
+  padding: .6rem 1.2rem; font-weight: 600; text-decoration: none;
+}
+.pack a:hover { background: transparent; color: var(--ink); }
+.contacts + .contacts { margin-top: .35rem; }
+.contacts { margin-top: 1.1rem; font-weight: 600; color: #C2005F; }
+.contacts a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ─────────── ТЕЛЕФОН ─────────── */
+@media (max-width: 760px) {
+  /* Узкие поля: ширина экрана дороже воздуха */
+  .hero, .epigraph, .tips, .lib, footer { padding-left: 12px; padding-right: 12px; }
+  body { font-size: 1.0625rem; line-height: 1.5; }
+
+  .hero { padding-top: 5rem; padding-bottom: 4rem; min-height: 0; }
+  /* кегль привязан к длине самой широкой строки в Unbounded (~9.3em) */
+  .hero__title { font-size: min(3rem, calc((100vw - 34px) / 10.8)); }
+  .hero__title .sticker { border-width: 6px; padding: .08em .28em .12em; white-space: nowrap; }
+  .hero__lead { font-size: 1.0625rem; margin-top: 1.6rem; }
+  .float { --sway: 5px; --amp: 18px; }
+  .hero__head .f1 { right: 0; }
+  .f3 { right: 7%; }
+
+  .epigraph { padding-top: 3rem; padding-bottom: 3rem; border-top-width: 6px; border-bottom-width: 6px; }
+  .epigraph blockquote { font-size: 1.05rem; }
+
+  .tips { padding-top: 3rem; padding-bottom: 0; }
+  .tip, .tip--right { gap: .6rem; padding: 2rem 0; }
+  .tip__art { width: 50%; max-width: 200px; }
+  .tip h2 { font-size: 1.55rem; margin-bottom: .9rem; }
+  .tip__note { margin-top: 1.1rem; padding: .8rem .9rem; }
+
+  .lib { padding-top: 3rem; padding-bottom: 4rem; }
+  .lib__box { border-width: 6px; border-radius: 6px 16px 5px 18px; padding: 2.6rem .85rem 1.3rem; }
+  .lib__sticker { width: 82px; top: -66px; right: 2px; }
+  .lib h2 { font-size: 1.75rem; max-width: none; }
+  .lib__lead { margin-bottom: 1.3rem; }
+
+  .rules { padding: .8rem .85rem .9rem; border-width: 2px; border-radius: 5px 12px 5px 14px; margin-bottom: 1.3rem; }
+  .rules ol { padding-left: 1.05rem; }
+  .rules li { margin-bottom: .5rem; }
+
+  .chips { gap: .35rem; margin-bottom: .8rem; }
+  .lib .chip { font-size: .85rem; padding: .25rem .5rem; border-width: 2px; border-radius: 3px 9px 3px 10px; }
+  .chips__label { width: 100%; margin-bottom: .1rem; }
+  .lib .rnd { width: 100%; margin-bottom: 1.4rem; border-width: 4px; padding: .7rem 1rem; }
+
+  .cards { grid-template-columns: 1fr; gap: .7rem; }
+  .card { padding: .85rem .85rem 1rem; border-radius: 5px 14px 5px 16px; }
+  .card__cat { font-size: .82rem; margin-bottom: .35rem; }
+  .card__msg { font-size: 1.02rem; margin-bottom: .7rem; }
+  .meter { gap: .45rem; }
+  .meter b { font-size: .7rem; }
+  .bar { height: 10px; }
+  .lib .copy { width: 100%; margin-top: .5rem; padding: .45rem .6rem; border-width: 2px; }
+
+  .more-wrap { gap: .6rem; }
+  .lib .more { width: 100%; border-width: 4px; padding: .65rem 1rem; }
+  .count { width: 100%; text-align: center; }
+
+  footer { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+  .pack a { display: block; text-align: center; padding: .6rem .8rem; }
+}
+@media (max-width: 400px) {
+  .lib h2 { font-size: 1.55rem; }
+  .lib .chip { font-size: .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="float drag f2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M72 100 L80 30 L178 24 L184 98 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M98 50 L160 46 M98 70 L150 66" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 96 L224 88 L230 176 L26 186 L30 140 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(84 128) rotate(8) scale(1.0)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g><g transform="translate(168 124) rotate(-170) scale(1.0)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M60 164 L196 158" fill="none" stroke="#C8FF00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70 166 L188 160 L190 214 L170 206 L160 232 L132 210 L104 236 L94 210 L74 220 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M92 182 L166 178 M96 196 L144 194" fill="none" stroke="#FF1F8E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M206 176 L210.5 190 L215 176 Z" fill="#FFFFFF"/>
+</svg></div><div class="float drag f3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M24 172 L228 160 L232 190 L26 200 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M22 132 L60 126 L62 178 L24 182 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M196 128 C226 136 236 160 240 184 L230 196 L224 184 L212 192 C210 170 196 156 186 146 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M26 118 L188 88 L220 100 L216 132 L186 134 L44 150 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(120 116) rotate(-10) scale(1.15)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M176 132 L181.0 148 L186 132 Z" fill="#FFFFFF"/><path d="M196 130 L200.5 144 L205 130 Z" fill="#FFFFFF"/>
+<path d="M40 186 L210 176" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 108 L56 96 M74 104 L72 92 M88 102 L88 90" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div><div class="float drag f4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<g transform="rotate(4 128 140)">
+<path d="M44 58 L212 50 L218 226 L52 232 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M52 92 L212 86" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84 36 L84 70 M128 34 L128 68 M172 32 L172 66" fill="none" stroke="#C8FF00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74 112 L94 132 M94 112 L74 132" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 110 L138 130 M138 110 L118 130" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 108 L182 128 M182 108 L162 128" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 154 L94 174 M94 154 L74 174" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 152 L138 172 M138 152 L118 172" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 150 L182 170 M182 150 L162 170" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 194 L94 214 M94 194 L74 214" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 192 L138 212 M138 192 L118 212" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M156 188 L192 184 L194 214 L178 208 L172 226 L164 208 L154 214 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+</g></svg></div>
+  <div>
+    <div class="hero__head"><div class="float drag f0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true"><g transform="rotate(-6 128 128)">
+<path d="M96 22 L152 18 L158 34 L164 58 L168 104 L86 108 L88 60 L92 36 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M66 104 L186 96 L192 226 L62 232 L66 170 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M104 40 L146 38" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 60 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M140 78 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M124 88 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0" fill="none" stroke="#C8FF00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(110 140) rotate(-8) scale(1.1)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M146 148 L176 144 L176 160 L150 162 Z" fill="#C8FF00"/>
+<path d="M156 164 L166 163 L168 184 L162 196 L156 186 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M84 208 L170 202" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg></div><div class="float drag f1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M92 58 C82 46 102 38 92 24 M122 56 C112 42 134 36 122 18 M152 58 C142 46 162 38 152 26" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M170 106 C230 98 228 186 172 180 L172 160 C204 162 204 124 172 128 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M52 78 L178 72 L180 204 C136 224 92 222 58 208 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M78 110 L86 90 L98 104 L112 84 L126 104 L138 90 L146 110 Z" fill="#C8FF00"/>
+<path d="M88 126 L70 126 L70 166 L82 166 C96 164 96 144 82 144 L70 144" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 126 C98 126 98 166 112 166 C126 166 126 126 112 126 Z" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144 128 C132 124 130 168 146 166" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M164 130 C152 126 150 168 166 166" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 76 L166 75 L165 96 L160 106 L154 96 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M64 84 L68.5 98 L73 84 Z" fill="#FFFFFF"/>
+</svg></div><h1 class="hero__title">
+      <span class="sticker drag">Как правильно</span><br>
+      <span class="sticker drag">прогуливать</span><br>
+      <span class="sticker drag">работу</span>
+    </h1></div>
+    <p class="hero__lead">Прогул — это не отсутствие на работе. Это присутствие на ней без малейших последствий для работы. Десять вредных советов для тех, кто пришёл в офис, но не до конца, и библиотека из 54 отмазок в конце.</p>
+  </div>
+  <a class="scroll-hint" href="#start">листайте вниз, это тоже работа</a>
+</header>
+
+<div class="epigraph" id="start">
+  <blockquote>
+    Если утром на планёрке<br>
+    Вас спросили про отчёт,<br>
+    Не краснейте, не молчите,<br>
+    Не глядите в потолок.<br>
+    Громко скажите: <em>«Синхронимся»</em>&nbsp;—<br>
+    И никто не разберёт.
+    <cite>по мотивам «Вредных советов» Григория Остера</cite>
+  </blockquote>
+</div>
+
+<main class="tips">
+
+<section class="tip tip--left">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true"><g transform="rotate(-6 128 128)">
+<path d="M96 22 L152 18 L158 34 L164 58 L168 104 L86 108 L88 60 L92 36 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M66 104 L186 96 L192 226 L62 232 L66 170 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M104 40 L146 38" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 60 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M140 78 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M124 88 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0" fill="none" stroke="#C8FF00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(110 140) rotate(-8) scale(1.1)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M146 148 L176 144 L176 160 L150 162 Z" fill="#C8FF00"/>
+<path d="M156 164 L166 163 L168 184 L162 196 L156 186 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M84 208 L170 202" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №1</p>
+    <h2>Кулер — ваш второй кабинет</h2>
+    <p>Стакан воды выпивается за двадцать секунд. Ваша задача — растянуть это на сорок минут. Наливайте по половине стакана: так у вас всегда будет законный повод вернуться. Если у кулера пусто, стойте с лицом человека, который ждёт важного звонка.</p>
+    <p class="tip__note drag">Бутыль меняют раз в неделю. Будьте рядом — это и есть тимбилдинг.</p>
+  </div>
+</section>
+<section class="tip tip--right">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M128 22 L60 94 M128 22 L200 88" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128" cy="22" r="9" fill="#FF1F8E"/>
+<g transform="rotate(5 128 136)">
+<path d="M38 96 L176 86 L184 96 L196 90 L204 100 L218 98 L222 176 L46 188 L42 140 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M72 116 C56 116 56 160 72 160 C88 160 88 116 72 116 Z" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M118 116 L98 116 L98 160 L110 160 C124 158 124 136 110 136 L98 136" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 116 L132 116 L132 160 L150 160 M132 138 L146 138" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M158 168 L158 158 L196 156 L196 166 M164 158 L170 118 L186 118 L190 157" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 180 L57.5 196 L63 180 Z" fill="#FFFFFF"/><path d="M190 170 L195.0 184 L200 170 Z" fill="#FFFFFF"/>
+</g></svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №2</p>
+    <h2>Обед — понятие растяжимое</h2>
+    <p>Обед начинается в тот момент, когда вы о нём подумали, и заканчивается, когда кто-то спросил, где вы. Всё, что между, — законный перерыв, закреплённый в трудовом договоре вашего желудка.</p>
+    <p class="tip__note drag">Табличку «Обед» вешайте в 11:40. Снимайте в 15:10. Никто не помнит, во сколько вы её повесили.</p>
+  </div>
+</section>
+<section class="tip tip--left">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M48 40 L208 34 L210 152 L52 160 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(96 96) rotate(6) scale(1.3)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g><g transform="translate(162 92) rotate(-176) scale(1.3)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M118 146 L122.5 160 L127 146 Z" fill="#FFFFFF"/><path d="M134 145 L138.0 157 L142 145 Z" fill="#FFFFFF"/>
+<path d="M20 170 L232 160 L244 196 L12 206 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M104 186 L150 184" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 176 L64 175 M190 170 L212 169" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №3</p>
+    <h2>Ноутбук должен смотреть на людей</h2>
+    <p>Экран — это лицо сотрудника. Держите открытыми таблицу на сорок тысяч строк и терминал, по которому бежит что-нибудь зелёное. Никто не станет уточнять, чем вы заняты: это слишком страшно.</p>
+    <p class="tip__note drag">Если к вам подошли — вздохните и скажите «ну вот, опять не сходится».</p>
+  </div>
+</section>
+<section class="tip tip--right">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M72 100 L80 30 L178 24 L184 98 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M98 50 L160 46 M98 70 L150 66" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 96 L224 88 L230 176 L26 186 L30 140 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(84 128) rotate(8) scale(1.0)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g><g transform="translate(168 124) rotate(-170) scale(1.0)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M60 164 L196 158" fill="none" stroke="#C8FF00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70 166 L188 160 L190 214 L170 206 L160 232 L132 210 L104 236 L94 210 L74 220 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M92 182 L166 178 M96 196 L144 194" fill="none" stroke="#FF1F8E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M206 176 L210.5 190 L215 176 Z" fill="#FFFFFF"/>
+</svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №4</p>
+    <h2>Принтер сломан всегда</h2>
+    <p>Лучшая задача — та, которую невозможно выполнить. Статус «жду, пока починят принтер» спокойно живёт до конца квартала, а если повезёт — до конца финансового года.</p>
+    <p class="tip__note drag">Не чините принтер сами. Вы разрушите экосистему.</p>
+  </div>
+</section>
+<section class="tip tip--left">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<g transform="rotate(4 128 140)">
+<path d="M44 58 L212 50 L218 226 L52 232 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M52 92 L212 86" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84 36 L84 70 M128 34 L128 68 M172 32 L172 66" fill="none" stroke="#C8FF00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74 112 L94 132 M94 112 L74 132" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 110 L138 130 M138 110 L118 130" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 108 L182 128 M182 108 L162 128" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 154 L94 174 M94 154 L74 174" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 152 L138 172 M138 152 L118 172" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 150 L182 170 M182 150 L162 170" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 194 L94 214 M94 194 L74 214" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 192 L138 212 M138 192 L118 212" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M156 188 L192 184 L194 214 L178 208 L172 226 L164 208 L154 214 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+</g></svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №5</p>
+    <h2>Встреча — высшая форма отсутствия</h2>
+    <p>Поставьте в календарь «Синк по синку» на два часа. Никого не приглашайте. Займите переговорку. Это единственное место в офисе, куда не заходят без стука и откуда не спрашивают, почему вас нет на месте.</p>
+    <p class="tip__note drag">Раз в месяц переносите встречу. Перенос — признак высокой загрузки.</p>
+  </div>
+</section>
+<section class="tip tip--right">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M78 20 L120 96 M180 20 L138 96" fill="none" stroke="#FF1F8E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(-7 128 160)">
+<path d="M72 92 L186 86 L192 236 L78 240 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M112 82 L148 80 L150 100 L114 102 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M94 118 L164 114 L166 178 L96 182 Z" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M108 176 L110 142 L106 124 L122 138 L140 136 L154 120 L152 142 L154 172 Z" fill="#C8FF00"/>
+<path d="M118 150 L130 146 L126 156 Z" fill="#FF1F8E"/>
+<path d="M100 204 L162 200 M100 220 L140 218" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №6</p>
+    <h2>Человек с папкой идёт по делу</h2>
+    <p>Пропуск на шее и папка под мышкой делают из вас занятого человека. Две папки — вы идёте к директору. Ходите быстро, по диагонали этажа, иногда останавливаясь, чтобы посмотреть в телефон и нахмуриться.</p>
+    <p class="tip__note drag">Папка может быть пустой. Главное — чтобы она была толстой.</p>
+  </div>
+</section>
+<section class="tip tip--left">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M76 90 L86 22 L172 18 L180 88 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M104 40 L156 38 M104 58 L146 56" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 150 L78 150 L80 204 L72 194 L64 204 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><path d="M96 150 L110 150 L112 222 L104 212 L96 222 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><path d="M128 150 L142 150 L144 198 L136 188 L128 198 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><path d="M160 150 L174 150 L176 216 L168 206 L160 216 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><path d="M190 150 L204 150 L206 192 L198 182 L190 192 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M36 84 L220 78 L226 156 L32 162 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(86 112) rotate(10) scale(1.0)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g><g transform="translate(170 110) rotate(-168) scale(1.0)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M70 150 L75.0 166 L80 150 Z" fill="#FFFFFF"/><path d="M92 150 L96.0 162 L100 150 Z" fill="#FFFFFF"/><path d="M160 148 L164.5 162 L169 148 Z" fill="#FFFFFF"/><path d="M186 147 L191.0 163 L196 147 Z" fill="#FFFFFF"/>
+<path d="M60 140 L200 136" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №7</p>
+    <h2>Оставляйте бумажный след</h2>
+    <p>Раз в день демонстративно уничтожайте что-нибудь в шредере. Коллеги решат, что у вас конфиденциальный проект, и перестанут задавать вопросы. Черновик списка покупок подойдёт идеально.</p>
+    <p class="tip__note drag">Шум шредера — лучший саундтрек к фразе «не могу говорить, тут NDA».</p>
+  </div>
+</section>
+<section class="tip tip--right">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M118 150 L84 60 L64 30 L108 70 L128 132 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M130 146 L150 50 L186 16 L172 78 L142 148 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M92 72 L100 92 M156 68 L152 90" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(-5 128 190)">
+<path d="M60 146 L196 138 L180 234 L78 238 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(112 186) rotate(-6) scale(1.1)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M150 170 L146 190 M162 168 L160 188" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92 150 L97.0 166 L102 150 Z" fill="#FFFFFF"/>
+</g>
+<path d="M150 146 C186 118 222 128 240 170 L218 166 L214 186 C200 158 182 152 162 160 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+</svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №8</p>
+    <h2>Полейте фикус</h2>
+    <p>Ответственность за общее растение даёт право подходить к окну каждые полчаса. Фикус, возможно, этого не переживёт. Зато переживёте вы — а это ключевой KPI.</p>
+    <p class="tip__note drag">Если фикус засох, скажите, что это новый сорт. Засухоустойчивый.</p>
+  </div>
+</section>
+<section class="tip tip--left">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M92 58 C82 46 102 38 92 24 M122 56 C112 42 134 36 122 18 M152 58 C142 46 162 38 152 26" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M170 106 C230 98 228 186 172 180 L172 160 C204 162 204 124 172 128 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M52 78 L178 72 L180 204 C136 224 92 222 58 208 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M78 110 L86 90 L98 104 L112 84 L126 104 L138 90 L146 110 Z" fill="#C8FF00"/>
+<path d="M88 126 L70 126 L70 166 L82 166 C96 164 96 144 82 144 L70 144" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 126 C98 126 98 166 112 166 C126 166 126 126 112 126 Z" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144 128 C132 124 130 168 146 166" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M164 130 C152 126 150 168 166 166" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 76 L166 75 L165 96 L160 106 L154 96 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M64 84 L68.5 98 L73 84 Z" fill="#FFFFFF"/>
+</svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №9</p>
+    <h2>Главное правило разведки</h2>
+    <p>Прежде чем прогуливать, найдите кружку «Босс». Стоит на столе и тёплая — работаем. Холодная — можно расслабиться. Кружки нет вовсе — значит, начальство прогуливает само, и вы просто часть команды.</p>
+    <p class="tip__note drag">Никогда не пейте из этой кружки. Никогда.</p>
+  </div>
+</section>
+<section class="tip tip--right">
+  <div class="tip__art drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M40 70 L34 24 L78 46 C110 34 146 34 178 46 L222 22 L216 72 C236 104 232 170 196 204 C160 236 96 236 60 204 C26 172 20 104 40 70 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M128 60 L128 76 M196 132 L180 132 M128 204 L128 188 M60 136 L76 136" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M128 132 L124 88" fill="none" stroke="#C8FF00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M128 132 L130 178" fill="none" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128" cy="132" r="9" fill="#FF1F8E"/>
+<path d="M84 76 L92 90 M170 74 L162 88" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M146 206 L150.5 220 L155 206 Z" fill="#FFFFFF"/>
+</svg></div>
+  <div class="tip__text">
+    <p class="tip__num">Вредный совет №10</p>
+    <h2>17:59 — самая продуктивная минута</h2>
+    <p>За последнюю минуту рабочего дня нужно успеть ответить всем, кто писал вам с утра: «Посмотрю завтра первым делом». Это создаёт ощущение трудового подвига и надёжно переносит всё на завтра.</p>
+    <p class="tip__note drag">В 18:00 закройте ноутбук с таким звуком, будто закрыли сделку.</p>
+  </div>
+</section>
+</main>
+
+<section class="lib" id="library" aria-labelledby="lib-title">
+  <div class="lib__box">
+    <div class="lib__sticker drag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M24 172 L228 160 L232 190 L26 200 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M22 132 L60 126 L62 178 L24 182 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M196 128 C226 136 236 160 240 184 L230 196 L224 184 L212 192 C210 170 196 156 186 146 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M26 118 L188 88 L220 100 L216 132 L186 134 L44 150 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(120 116) rotate(-10) scale(1.15)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M176 132 L181.0 148 L186 132 Z" fill="#FFFFFF"/><path d="M196 130 L200.5 144 L205 130 Z" fill="#FFFFFF"/>
+<path d="M40 186 L210 176" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 108 L56 96 M74 104 L72 92 M88 102 L88 90" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+    <h2 id="lib-title">Библиотека отмазок</h2>
+    <p class="lib__lead">54 причины на все случаи прогула. У каждой две шкалы: насколько в неё поверят и насколько она смешная. Оценки, разумеется, вредные.</p>
+
+    <div class="rules">
+      <p>Три правила работы с отмазками</p>
+      <ol>
+          <li>Называйте конкретное время. «Скоро» звучит как «никогда».</li>
+          <li>Одна причина — одна штука. Две подряд превращают правду в оправдание.</li>
+          <li>Держите честный вариант про запас: он работает, пока редкий.</li>
+      </ol>
+    </div>
+
+    <div class="chips" id="filters" role="group" aria-label="Фильтр по ситуации">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">Все <span>54</span></button>
+        <button type="button" class="chip" data-cat="late" aria-pressed="false">Опоздание <span>9</span></button>
+        <button type="button" class="chip" data-cat="call" aria-pressed="false">Пропущенный созвон <span>9</span></button>
+        <button type="button" class="chip" data-cat="phone" aria-pressed="false">Пропущенные звонки <span>9</span></button>
+        <button type="button" class="chip" data-cat="lunch" aria-pressed="false">Долгий обед <span>9</span></button>
+        <button type="button" class="chip" data-cat="deadline" aria-pressed="false">Сорванный дедлайн <span>9</span></button>
+        <button type="button" class="chip" data-cat="caught" aria-pressed="false">Застукали не на месте <span>9</span></button>
+    </div>
+    <div class="chips" id="sorts" role="group" aria-label="Сортировка">
+      <p class="chips__label">Сортировать:</p>
+      <button type="button" class="chip" data-sort="none" aria-pressed="true">по порядку</button>
+      <button type="button" class="chip" data-sort="p" aria-pressed="false">по правдоподобности</button>
+      <button type="button" class="chip" data-sort="f" aria-pressed="false">по смешливости</button>
+    </div>
+    <button type="button" class="rnd" id="random">Выдать случайную</button>
+
+    <div class="cards" id="cards">
+<article class="card" data-cat="late" data-p="78" data-f="10" id="r0">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Задерживаюсь: транспорт встал намертво. Буду через [время], срочное могу взять с телефона.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:78%"></i></span><b>78%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:10%"></i></span><b>10%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="74" data-f="8" id="r1">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Был у врача, записывался месяц назад. Уже еду.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:74%"></i></span><b>74%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:8%"></i></span><b>8%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="62" data-f="18" id="r2">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Ждал курьера, он приехал на час позже окна доставки.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:62%"></i></span><b>62%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:18%"></i></span><b>18%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="38" data-f="45" id="r3">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Лифт застрял между этажами, я уже в здании.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:38%"></i></span><b>38%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:45%"></i></span><b>45%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="95" data-f="5" id="r4">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Проспал, извините — это моя вина. Буду через [время] и задержусь вечером, чтобы наверстать.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:95%"></i></span><b>95%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:5%"></i></span><b>5%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="20" data-f="80" id="r5">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Вышел вовремя. Будильник вышел позже.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:20%"></i></span><b>20%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:80%"></i></span><b>80%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="52" data-f="55" id="r6">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Соседи затопили, ждал сантехника — он пришёл с точностью до сезона.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:52%"></i></span><b>52%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:55%"></i></span><b>55%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="12" data-f="88" id="r7">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Кот лёг на сумку с ноутбуком. Будить кота — это отдельный проект.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:12%"></i></span><b>12%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:88%"></i></span><b>88%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="late" data-p="44" data-f="60" id="r8">
+  <p class="card__cat">Опоздание</p>
+  <p class="card__msg">Стоял в очереди на вход: турникет требовал пропуск, который он сам же и не выдал.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:44%"></i></span><b>44%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:60%"></i></span><b>60%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="71" data-f="8" id="r9">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Наложились две встречи, был на второй. Можно запись или короткое резюме?</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:71%"></i></span><b>71%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:8%"></i></span><b>8%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="66" data-f="22" id="r10">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Ссылка вела в переговорку, которой нет у меня в календаре. Не смог подключиться.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:66%"></i></span><b>66%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:22%"></i></span><b>22%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="58" data-f="14" id="r11">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Я стоял «под вопросом» и не понял, что участие обязательное.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:58%"></i></span><b>58%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:14%"></i></span><b>14%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="48" data-f="30" id="r12">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Не поднимался звук: меня не слышали, вышел перезайти и попал на самый конец.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:48%"></i></span><b>48%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:30%"></i></span><b>30%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="93" data-f="6" id="r13">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Проспал созвон, признаю. Посмотрю запись и до конца дня пришлю свои комментарии.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:93%"></i></span><b>93%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:6%"></i></span><b>6%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="4" data-f="92" id="r14">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Я был на созвоне. Просто в той вселенной, где он прошёл идеально.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:4%"></i></span><b>4%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:92%"></i></span><b>92%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="50" data-f="52" id="r15">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Календарь показал напоминание за минуту до конца встречи. Спасибо ему.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:50%"></i></span><b>50%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:52%"></i></span><b>52%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="26" data-f="78" id="r16">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Зашёл не в ту переговорку и полчаса слушал чужую планёрку. Было познавательно.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:26%"></i></span><b>26%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:78%"></i></span><b>78%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="call" data-p="40" data-f="58" id="r17">
+  <p class="card__cat">Пропущенный созвон</p>
+  <p class="card__msg">Камера включилась, микрофон — нет, интернет — частично. Я присутствовал примерно на треть.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:40%"></i></span><b>40%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:58%"></i></span><b>58%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="74" data-f="10" id="r18">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Телефон был на беззвучном — сидел в переговорке. Увидел пропущенные только сейчас, перезваниваю.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:74%"></i></span><b>74%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:10%"></i></span><b>10%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="55" data-f="20" id="r19">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Был в другом корпусе, там не ловит связь.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:55%"></i></span><b>55%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:20%"></i></span><b>20%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="60" data-f="12" id="r20">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Телефон разрядился, зарядка осталась дома.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:60%"></i></span><b>60%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:12%"></i></span><b>12%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="45" data-f="35" id="r21">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Номер был незнакомый, я принял его за спам.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:45%"></i></span><b>45%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:35%"></i></span><b>35%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="92" data-f="5" id="r22">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Отошёл дольше, чем планировал, и пропустил звонки. Уже на связи — удобно сейчас обсудить?</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:92%"></i></span><b>92%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:5%"></i></span><b>5%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="8" data-f="90" id="r23">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Десять звонков — это знак. Я как раз обдумывал ровно тот вопрос, по которому вы звонили.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:8%"></i></span><b>8%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:90%"></i></span><b>90%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="10" data-f="85" id="r24">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Телефон ушёл в режим фокусировки и не выпускал меня, пока я не додумаю мысль.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:10%"></i></span><b>10%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:85%"></i></span><b>85%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="30" data-f="70" id="r25">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Был в лифте. Лифт был в подвале. Подвал был вне зоны действия сети.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:30%"></i></span><b>30%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:70%"></i></span><b>70%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="phone" data-p="47" data-f="48" id="r26">
+  <p class="card__cat">Пропущенные звонки</p>
+  <p class="card__msg">Я перезванивал, но мы расходились: вы мне, я вам, и так четыре раза подряд.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:47%"></i></span><b>47%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:48%"></i></span><b>48%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="70" data-f="12" id="r27">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Обед затянулся: пересеклись с коллегами из смежного отдела и обсуждали задачи.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:70%"></i></span><b>70%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:12%"></i></span><b>12%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="64" data-f="18" id="r28">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">В кафе была огромная очередь, заказ ждал сорок минут.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:64%"></i></span><b>64%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:18%"></i></span><b>18%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="52" data-f="10" id="r29">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Совмещал обед с личной встречей, о которой предупреждал утром.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:52%"></i></span><b>52%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:10%"></i></span><b>10%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="66" data-f="22" id="r30">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Ходил в отделение банка, там был один оператор на всех.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:66%"></i></span><b>66%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:22%"></i></span><b>22%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="90" data-f="5" id="r31">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Задержался на обеде дольше, чем стоило. Уже вернулся, сегодня всё доделаю.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:90%"></i></span><b>90%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:5%"></i></span><b>5%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="6" data-f="92" id="r32">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Обед проходил в формате воркшопа. Итоги: суп — хорошо, второе — спорно, десерт перенесли.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:6%"></i></span><b>6%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:92%"></i></span><b>92%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="35" data-f="65" id="r33">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Искал место, где готовят быстро. Не нашёл. Поиск занял обед.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:35%"></i></span><b>35%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:65%"></i></span><b>65%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="58" data-f="48" id="r34">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Разогревал еду в общей микроволновке. Очередь к ней длиннее, чем к переговорке.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:58%"></i></span><b>58%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:48%"></i></span><b>48%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="lunch" data-p="5" data-f="88" id="r35">
+  <p class="card__cat">Долгий обед</p>
+  <p class="card__msg">Обед начинается тогда, когда я о нём подумал. Подумал я в 11:40.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:5%"></i></span><b>5%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:88%"></i></span><b>88%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="76" data-f="10" id="r36">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Жду данные от смежников, без них считать нечего. Напомнил им ещё раз.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:76%"></i></span><b>76%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:10%"></i></span><b>10%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="72" data-f="8" id="r37">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Отчёт почти готов — перепроверяю цифры, чтобы не отправлять с ошибками. Пришлю до [время].</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:72%"></i></span><b>72%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:8%"></i></span><b>8%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="68" data-f="12" id="r38">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Объём оказался больше, чем в задаче: всплыли ещё три источника данных.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:68%"></i></span><b>68%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:12%"></i></span><b>12%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="46" data-f="20" id="r39">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Слетел доступ к системе, полдня восстанавливал.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:46%"></i></span><b>46%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:20%"></i></span><b>20%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="91" data-f="5" id="r40">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Не успел к сроку — недооценил объём. Вот что уже готово, остальное пришлю до [время].</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:91%"></i></span><b>91%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:5%"></i></span><b>5%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="3" data-f="94" id="r41">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Отчёт готов, но он настолько хорош, что я даю ему настояться до завтра.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:3%"></i></span><b>3%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:94%"></i></span><b>94%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="42" data-f="72" id="r42">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Файл назывался «финал_2_точно_финал». Я открыл не тот.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:42%"></i></span><b>42%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:72%"></i></span><b>72%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="18" data-f="86" id="r43">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Согласовывал согласование. Согласующий пока согласовывает.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:18%"></i></span><b>18%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:86%"></i></span><b>86%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="deadline" data-p="64" data-f="55" id="r44">
+  <p class="card__cat">Сорванный дедлайн</p>
+  <p class="card__msg">Задача жила в трёх чатах и ни в одном трекере. Искал её дольше, чем делал.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:64%"></i></span><b>64%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:55%"></i></span><b>55%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="63" data-f="15" id="r45">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Выходил созвониться: в кафе тише, чем в опенспейсе.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:63%"></i></span><b>63%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:15%"></i></span><b>15%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="68" data-f="12" id="r46">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Это был мой обед, просто позже обычного.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:68%"></i></span><b>68%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:12%"></i></span><b>12%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="57" data-f="8" id="r47">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Встречался с подрядчиком — это была рабочая встреча.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:57%"></i></span><b>57%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:8%"></i></span><b>8%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="50" data-f="35" id="r48">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Ходил за кофе для всей команды, не рассчитал очередь.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:50%"></i></span><b>50%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:35%"></i></span><b>35%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="88" data-f="6" id="r49">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Да, выходил проветриться. По задачам всё идёт, результат пришлю к [время].</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:88%"></i></span><b>88%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:6%"></i></span><b>6%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="5" data-f="93" id="r50">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Это был выездной стратегический кофе-брейк. Протокол передаётся устно.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:5%"></i></span><b>5%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:93%"></i></span><b>93%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="7" data-f="90" id="r51">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Я работаю удалённо. Просто удалённо от рабочего места.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:7%"></i></span><b>7%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:90%"></i></span><b>90%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="33" data-f="62" id="r52">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Менял обстановку: в четырёх стенах мысль не идёт, а за столиком идёт.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:33%"></i></span><b>33%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:62%"></i></span><b>62%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+<article class="card" data-cat="caught" data-p="14" data-f="84" id="r53">
+  <p class="card__cat">Застукали не на месте</p>
+  <p class="card__msg">Вы тоже были в этом кафе. Предлагаю считать это встречей команды.</p>
+  <p class="meter"><b>поверят</b><span class="bar"><i style="width:14%"></i></span><b>14%</b></p>
+  <p class="meter meter--fun"><b>смешно</b><span class="bar"><i style="width:84%"></i></span><b>84%</b></p>
+  <button type="button" class="copy">Скопировать</button>
+</article>
+    </div>
+    <div class="more-wrap">
+      <button type="button" class="more" id="more">Показать ещё</button>
+      <p class="count" id="count"></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Все советы на этой странице — вредные. Автор не отвечает за выговоры, лишения премий и внезапные повышения до руководителя, который всё это давно знает, потому что сам так делал.</p>
+  <p class="pack"><a href="https://t.me/addstickers/CorporateCulture" rel="noopener">Забрать стикеры для НЕпродуктивной работы в Telegram</a></p>
+  <p class="contacts">Контакт для жалоб на начальство: <a href="https://t.me/ksushausg" rel="noopener">@ksushausg</a></p>
+  <p class="contacts">Инстаграм автора: <a href="https://www.instagram.com/ksushausg/" rel="noopener">@ksushausg</a></p>
+</footer>
+
+<script>
+(() => {
+"use strict";
+
+/* ═══ СТИКЕРЫ: парение и перетаскивание ═══ */
+let seed = 42;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let zTop = 60;
+
+document.querySelectorAll(".drag").forEach(el => {
+  el.style.setProperty("--dur", (3.2 + rnd() * 2.6).toFixed(2) + "s");
+  el.style.setProperty("--delay", (-rnd() * 5).toFixed(2) + "s");
+
+  el.tabIndex = 0;
+  if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Стикер: можно перетащить мышью или стрелками");
+
+  let sx = 0, sy = 0, ox = 0, oy = 0, active = false;
+  const num = v => parseFloat(el.style.getPropertyValue(v)) || 0;
+
+  el.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target.closest("button, a, input, textarea, select")) return;
+    active = true;
+    el.setPointerCapture(e.pointerId);
+    el.classList.add("dragging");
+    el.style.zIndex = ++zTop;
+    sx = e.clientX; sy = e.clientY;
+    ox = num("--dx"); oy = num("--dy");
+    e.preventDefault();
+  });
+  el.addEventListener("pointermove", e => {
+    if (!active) return;
+    el.style.setProperty("--dx", (ox + e.clientX - sx) + "px");
+    el.style.setProperty("--dy", (oy + e.clientY - sy) + "px");
+  });
+  const end = () => { if (!active) return; active = false; el.classList.remove("dragging"); };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+
+  el.addEventListener("keydown", e => {
+    const step = e.shiftKey ? 24 : 6;
+    const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    el.style.setProperty("--dx", (num("--dx") + d[0]) + "px");
+    el.style.setProperty("--dy", (num("--dy") + d[1]) + "px");
+    el.style.zIndex = ++zTop;
+  });
+});
+
+/* ═══ БИБЛИОТЕКА: группы по 9, фильтр, сортировка ═══ */
+const PAGE = 9;
+const box = document.getElementById("cards");
+const cards = [...box.querySelectorAll(".card")];
+const order = cards.slice();
+const chips = [...document.querySelectorAll("#filters .chip")];
+const sorts = [...document.querySelectorAll("#sorts .chip")];
+const moreBtn = document.getElementById("more");
+const count = document.getElementById("count");
+let pool = cards, limit = PAGE;
+
+function apply() {
+  const cat = chips.find(c => c.getAttribute("aria-pressed") === "true").dataset.cat;
+  const by = sorts.find(c => c.getAttribute("aria-pressed") === "true").dataset.sort;
+
+  const list = by === "none" ? order : order.slice().sort((a, b) => +b.dataset[by] - +a.dataset[by]);
+  list.forEach(c => box.appendChild(c));
+
+  pool = cat === "all" ? list : list.filter(c => c.dataset.cat === cat);
+  limit = Math.min(limit, Math.max(PAGE, pool.length));
+  const visible = pool.slice(0, limit);
+  cards.forEach(c => { c.hidden = !visible.includes(c); c.classList.remove("hit"); });
+
+  const left = pool.length - visible.length;
+  moreBtn.hidden = left <= 0;
+  moreBtn.textContent = left > PAGE ? `Показать ещё ${PAGE}` : `Показать последние ${left}`;
+  count.textContent = `показано ${visible.length} из ${pool.length}`;
+}
+function press(group, el) {
+  group.forEach(c => c.setAttribute("aria-pressed", String(c === el)));
+  limit = PAGE;
+  apply();
+}
+chips.forEach(c => c.addEventListener("click", () => press(chips, c)));
+sorts.forEach(c => c.addEventListener("click", () => press(sorts, c)));
+moreBtn.addEventListener("click", () => { limit += PAGE; apply(); });
+
+document.getElementById("random").addEventListener("click", () => {
+  if (!pool.length) return;
+  const i = Math.floor(Math.random() * pool.length);
+  if (i >= limit) { limit = Math.ceil((i + 1) / PAGE) * PAGE; apply(); }
+  const pick = pool[i];
+  cards.forEach(c => c.classList.remove("hit"));
+  pick.classList.add("hit");
+  pick.scrollIntoView({ block: "center", behavior: "smooth" });
+});
+
+box.addEventListener("click", async e => {
+  const btn = e.target.closest(".copy");
+  if (!btn) return;
+  const msg = btn.closest(".card").querySelector(".card__msg");
+  try {
+    await navigator.clipboard.writeText(msg.textContent.trim());
+    btn.textContent = "Скопировано";
+  } catch (_) {
+    const r = document.createRange(); r.selectNodeContents(msg);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    btn.textContent = "Выделено — нажмите Ctrl/Cmd+C";
+  }
+  setTimeout(() => { btn.textContent = "Скопировать"; }, 2500);
+});
+
+apply();
+})();
+
+</script>
+</body>
+</html>

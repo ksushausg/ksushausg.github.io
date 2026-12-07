@@ -1,0 +1,32 @@
+/* Stacked translucent paper. All written content lives in the right column. */
+#case.tracing-case{background:#070707}
+#case.tracing-case .case-file{inset:64px 42px 86px;isolation:isolate}
+#case.tracing-case .case-file::before,#case.tracing-case .case-file::after{content:'';position:absolute;inset:-9px 7px 7px -9px;border:1px solid #eeeee86b;background:#e8e8dc12;pointer-events:none;z-index:-1;transform:rotate(-.45deg);box-shadow:5px -4px 0 -1px #ffffff0c,5px -4px 0 0 #eeeeee40}
+#case.tracing-case .case-file::after{inset:7px -9px -9px 7px;transform:rotate(.35deg);background:#eeeeec0b}
+#case.tracing-case .dossier-paper,#case.tracing-case .case-desk.text-only .dossier-paper{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;min-height:0;max-height:100%;margin:0;transform:none;box-sizing:border-box;padding:32px 36px 32px 60%;border:1px solid #ffffff8c;background:rgba(242,241,233,.94);background-image:linear-gradient(115deg,#ffffff12,#deded50d);box-shadow:0 8px 30px #0002;overflow:auto;scrollbar-width:thin;font-size:clamp(13px,1.05vw,16px);line-height:1.48}
+#case.tracing-case .dossier-paper h1{font-size:clamp(19px,1.8vw,27px);font-weight:500;line-height:1.17;letter-spacing:.015em;margin:0 0 22px}
+#case.tracing-case .dossier-paper header{margin-bottom:12px}
+#case.tracing-case .dossier-section{border:0;padding:0 0 23px}
+#case.tracing-case .dossier-section h2{font-size:11px;color:#74756e;letter-spacing:.07em;margin-bottom:8px}
+#case.tracing-case .dossier-big{font-size:20px}
+#case.tracing-case .academic-project{margin:0 0 18px;color:#777870;font-size:11px}
+#case.tracing-case .artifact-field{inset:0}
+#case.tracing-case .case-artifact{left:var(--left);top:var(--top);width:var(--width);height:var(--height)}
+#case.tracing-case .case-picture figcaption,#case.tracing-case .case-comparison>h2{background:transparent;color:#73756d}
+#case.tracing-case .comparison-arrow{color:#74756e}
+#case.tracing-case .floating-note{background:#f0eee1db;box-shadow:0 3px 8px #0000000d;color:#333}
+#case.tracing-case .case-meta{position:fixed;left:42px;right:42px;bottom:22px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 32px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#7c7c7f;pointer-events:none;z-index:60}
+#case.tracing-case.is-focusing .case-meta{opacity:0}
+#case.tracing-case .journal-cover-open{background:transparent}
+@media(max-width:700px){
+ #case.tracing-case{overflow:auto}
+ #case.tracing-case #desk{padding:70px 22px 110px}
+ #case.tracing-case .case-file{position:relative;inset:auto;min-height:78vh;padding:26px 20px;background:#f1f0e8ef;border:1px solid #ffffff8c;display:flex;flex-direction:column}
+ #case.tracing-case .dossier-paper,#case.tracing-case .case-desk.text-only .dossier-paper{position:relative;inset:auto;align-self:flex-end;width:82%;height:auto;max-height:none;padding:0;background:none;border:0;box-shadow:none;overflow:visible;font-size:13px}
+ #case.tracing-case .dossier-paper h1{font-size:21px}
+ #case.tracing-case .artifact-field{position:relative;inset:auto;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:22px 12px}
+ #case.tracing-case .case-artifact{position:relative;left:auto;top:auto;width:100%;height:230px}
+ #case.tracing-case .case-artifact.is-book{height:300px}
+ #case.tracing-case .case-artifact.is-sticker{height:150px}
+ #case.tracing-case .case-meta{left:22px;right:22px;bottom:0;padding:13px 0;background:#070707;gap:8px 22px;font-size:10px}
+}

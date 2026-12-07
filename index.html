@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xeniia — портфолио</title>
+<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="cases.css?v=42">
+<link rel="stylesheet" href="case-layout.css?v=76">
+</head>
+<body>
+<header class="chrome top">
+  <div class="who">Ксения Убоженко<span>портфолио, 2026</span></div>
+  <div class="modes">
+    <button data-s="0" class="on">Планета</button><button data-s="1">Галактика</button><button data-s="2">Граф</button>
+    <button id="cvbtn" class="cvbtn">Резюме</button>
+  </div>
+</header>
+
+<main id="stage" aria-label="Поле кейсов">
+  <canvas id="links"></canvas>
+  <div id="scene"><canvas id="core" aria-hidden="true"></canvas></div>
+</main>
+
+<div id="hud" aria-live="polite"><div id="hud-r"></div><div id="hud-t"></div></div>
+
+<footer class="chrome bottom">
+  <div id="filters" role="group" aria-label="Области"></div>
+  <div class="contacts">
+    <a href="https://t.me/ksushausg" target="_blank" rel="noopener">Telegram</a>
+    <details class="mail-contact">
+      <summary>Почта</summary>
+      <div class="mail-panel">
+        <a href="mailto:ksushausg@yandex.ru">ksushausg@yandex.ru ↗</a>
+        <button id="copy-email" type="button">Скопировать адрес</button>
+        <span class="mail-status" role="status"></span>
+      </div>
+    </details>
+  </div>
+</footer>
+
+<section id="case" hidden aria-modal="true" role="dialog" aria-label="Кейс">
+  <button id="case-close" aria-label="Закрыть">✕</button>
+  <div class="cv-zoom"><button id="c-out" aria-label="Уменьшить">−</button><button id="c-in" aria-label="Увеличить">+</button></div>
+  <div id="desk"></div>
+</section>
+
+<section id="cv" hidden aria-modal="true" role="dialog" aria-label="Резюме Ксении Убоженко">
+  <div class="resume-toolbar"><a class="resume-download" href="assets/resume/kseniia-ubozhenko-cv.pdf?v=60" download="Ксения Убоженко — резюме.pdf">Скачать PDF</a><button id="cv-close" aria-label="Закрыть резюме">×</button></div>
+  <img class="resume-a4" src="assets/cases/resume.webp" alt="Резюме Ксении Убоженко">
+</section>
+
+
+
+<script src="model/model-lowpoly.js?v=50"></script>
+<script src="media-data.js?v=55"></script>
+<script src="media.js?v=76"></script>
+<script src="data.js?v=75"></script>
+<script src="case-layouts.js?v=76"></script>
+<script src="case-viewer.js?v=76"></script>
+<script src="scene-geometry.js?v=54"></script>
+<script src="graph-physics.js?v=57"></script>
+<script src="idle-stars.js?v=58"></script>
+<script src="main.js?v=57"></script>
+<script src="book.js?v=71"></script>
+</body>
+</html>
