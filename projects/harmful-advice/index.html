@@ -270,6 +270,12 @@ footer { text-align: center; }
   .tip__text { min-width: 0; max-width: none; width: 100%; }
 }
 
+
+/* Drag offsets use positioned layout so floating animations cannot overwrite them. */
+.drag,.movable-copy,.card{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.float.drag{position:absolute}
+.drag{translate:none}
+.dragging{cursor:grabbing!important}
 </style>
 </head>
 <body>
@@ -970,52 +976,6 @@ footer { text-align: center; }
 (() => {
 "use strict";
 
-/* ═══ СТИКЕРЫ: парение и перетаскивание ═══ */
-let seed = 42;
-const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-let zTop = 60;
-
-document.querySelectorAll(".drag").forEach(el => {
-  el.style.setProperty("--dur", (3.2 + rnd() * 2.6).toFixed(2) + "s");
-  el.style.setProperty("--delay", (-rnd() * 5).toFixed(2) + "s");
-
-  el.tabIndex = 0;
-  if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Стикер: можно перетащить мышью или стрелками");
-
-  let sx = 0, sy = 0, ox = 0, oy = 0, active = false;
-  const num = v => parseFloat(el.style.getPropertyValue(v)) || 0;
-
-  el.addEventListener("pointerdown", e => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    if (e.target.closest("button, a, input, textarea, select")) return;
-    active = true;
-    el.setPointerCapture(e.pointerId);
-    el.classList.add("dragging");
-    el.style.zIndex = ++zTop;
-    sx = e.clientX; sy = e.clientY;
-    ox = num("--dx"); oy = num("--dy");
-    e.preventDefault();
-  });
-  el.addEventListener("pointermove", e => {
-    if (!active) return;
-    el.style.setProperty("--dx", (ox + e.clientX - sx) + "px");
-    el.style.setProperty("--dy", (oy + e.clientY - sy) + "px");
-  });
-  const end = () => { if (!active) return; active = false; el.classList.remove("dragging"); };
-  el.addEventListener("pointerup", end);
-  el.addEventListener("pointercancel", end);
-
-  el.addEventListener("keydown", e => {
-    const step = e.shiftKey ? 24 : 6;
-    const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    el.style.setProperty("--dx", (num("--dx") + d[0]) + "px");
-    el.style.setProperty("--dy", (num("--dy") + d[1]) + "px");
-    el.style.zIndex = ++zTop;
-  });
-});
-
 /* ═══ БИБЛИОТЕКА: группы по 9, фильтр, сортировка ═══ */
 const PAGE = 9;
 const box = document.getElementById("cards");
@@ -1081,6 +1041,36 @@ box.addEventListener("click", async e => {
 apply();
 })();
 
+</script>
+<script>
+(() => {
+const selector='.drag,.movable-copy,.card';
+document.querySelectorAll('.float,.sticker,.tip__art,.tip__note,.lib__sticker').forEach(e=>e.classList.add('drag'));
+document.querySelectorAll('.tip__text,.hero__lead,.epigraph blockquote,.lib__lead,.rules,footer p').forEach(e=>e.classList.add('movable-copy'));
+let drag=null,z=100;
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest(selector);
+ if(!el||e.button!==0||e.altKey||e.target.closest('button,a,input,textarea,select'))return;
+ drag={el,id:e.pointerId,x:e.clientX,y:e.clientY,dx:parseFloat(el.style.left)||0,dy:parseFloat(el.style.top)||0};
+ el.setPointerCapture(e.pointerId);el.style.zIndex=++z;el.classList.add('dragging');e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ drag.el.style.left=(drag.dx+e.clientX-drag.x)+'px';
+ drag.el.style.top=(drag.dy+e.clientY-drag.y)+'px';e.preventDefault();
+},{passive:false});
+function end(e){if(drag&&drag.id===e.pointerId){drag.el.classList.remove('dragging');drag=null;}}
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+document.querySelectorAll(selector).forEach(el=>{
+ el.tabIndex=0;
+ el.addEventListener('keydown',e=>{
+ if(e.target!==el)return;
+ const step=e.shiftKey?24:6,delta={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+ if(!delta)return;e.preventDefault();e.stopPropagation();
+ el.style.left=((parseFloat(el.style.left)||0)+delta[0])+'px';el.style.top=((parseFloat(el.style.top)||0)+delta[1])+'px';el.style.zIndex=++z;
+ });
+});
+})();
 </script>
 </body>
 </html>
