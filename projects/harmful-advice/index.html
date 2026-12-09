@@ -1068,8 +1068,18 @@ apply();
 <script>
 (() => {
 const targets='.drag,.movable-copy,.card';
+// Keep the text and its green note as independent draggable siblings.
+document.querySelectorAll('.tip__text').forEach(text=>{
+ const copy=document.createElement('div');
+ copy.className='tip__copy';
+ for(const child of [...text.childNodes]){
+  if(child.nodeType!==1||!child.matches('.tip__note'))copy.append(child);
+ }
+ text.prepend(copy);
+});
+
 document.querySelectorAll('.float,.sticker,.tip__art,.tip__note,.lib__sticker,.excuse__box>svg').forEach(e=>e.classList.add('drag'));
-document.querySelectorAll('.tip__text,.hero__lead,.epigraph blockquote,.lib__lead,.rules,footer p,.excuse__box>h2,.excuse__box>p').forEach(e=>e.classList.add('movable-copy'));
+document.querySelectorAll('.tip__copy,.hero__lead,.epigraph blockquote,.lib__lead,.rules,footer p,.excuse__box>h2,.excuse__box>p').forEach(e=>e.classList.add('movable-copy'));
 const offsets=new WeakMap();let active=null,z=100;
 function place(el,x,y){offsets.set(el,{x,y});el.style.setProperty('--move-x',x+'px');el.style.setProperty('--move-y',y+'px');}
 function inverseParent(el){
