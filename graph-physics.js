@@ -1,8 +1,25 @@
 // Damped springs transmit a drag through the connected component.
 const GraphPhysics = (() => {
+  const states = new WeakMap();
+  function state(nodes) {
+    if (!states.has(nodes)) states.set(nodes, {sleeping:false, quiet:0});
+    return states.get(nodes);
+  }
+  function wake(nodes) { const s=state(nodes);s.sleeping=false;s.quiet=0; }
+  function sleep(nodes) {
+    state(nodes).sleeping=true;
+    nodes.forEach(n=>{n.vx=n.vy=0;});
+  }
   function step(nodes, edges, dt = 1) {
+    const s=state(nodes), dragging=nodes.some(n=>n.grab);
+    if (dragging) wake(nodes);
+    if (s.sleeping) return;
     const steps = Math.max(1, Math.ceil(dt / .5));
     for (let i = 0; i < steps; i++) integrate(nodes, edges, dt / steps);
+    // Freeze settled positions together, so tiny spring forces cannot shimmer at high zoom.
+    const speed=Math.max(...nodes.map(n=>Math.hypot(n.vx,n.vy)));
+    s.quiet=!dragging&&speed<.08?s.quiet+dt:0;
+    if(s.quiet>=45) sleep(nodes);
   }
   function integrate(nodes, edges, dt) {
     const forces = new Map(nodes.map(n => [n, {x: 0, y: 0}]));
@@ -57,5 +74,5 @@ const GraphPhysics = (() => {
     // Let stretched links start the return; don't inject a reverse kick.
     node.vx = node.vy = 0;
   }
-  return {step, release};
+  return {step, release, wake, sleep};
 })();

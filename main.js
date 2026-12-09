@@ -122,7 +122,7 @@
     cards.forEach(c => {c.hw = (c.el.offsetWidth || 80) * GS[c.n.t] * scale / 2; c.hh = (c.el.offsetHeight || 40) * GS[c.n.t] * scale / 2;});
     edges.forEach(([a, b]) => a.rest.set(b, Math.hypot(a.hw, a.hh) + Math.hypot(b.hw, b.hh) + 100));
     for (let i = 0; i < 260; i++) GraphPhysics.step(cards, edges);
-    cards.forEach(c => {c.vx = c.vy = 0;});
+    GraphPhysics.sleep(cards);
     if (shape === 2) fitGraph();
   }
 
@@ -307,13 +307,16 @@
         c.set = 1 - clamp((Math.abs(tx - c.x) + Math.abs(ty - c.y)) * R / 160, 0, 1);
         c.x += (tx - c.x) * ease; c.y += (ty - c.y) * ease; c.z += (tz - c.z) * ease;
         c.yaw += wrapA(tyaw - c.yaw) * ease; c.pitch += (tp - c.pitch) * ease; c.s += (ts - c.s) * .1;
+        if (shape === 2) {
+          if (Math.abs(tx-c.x)*R<.005) c.x=tx;
+          if (Math.abs(ty-c.y)*R<.005) c.y=ty;
+          if (Math.abs(ts-c.s)<.000001) c.s=ts;
+        }
         const X = c.x * R * zl, Y = c.y * R * zl, Z = c.z * R * zl;
         // Once the cloud is flat, avoid near-zero 3D rotations and subpixel raster flicker.
         const flat = shape !== 0 && fl === 1 && Math.abs(wrapA(c.yaw)) < .001 && Math.abs(c.pitch) < .001 && Math.abs(Z) < .01;
         if (flat) {
-          const px = shape === 2 ? Math.round(X * dpr) / dpr : X;
-          const py = shape === 2 ? Math.round(Y * dpr) / dpr : Y;
-          c.el.style.transform = `translate(${px.toFixed(4)}px,${py.toFixed(4)}px) scale(${(c.s * zl).toFixed(6)}) translate(-50%,-50%)`;
+          c.el.style.transform = `translate3d(${X.toFixed(4)}px,${Y.toFixed(4)}px,0) scale(${(c.s * zl).toFixed(6)}) translate(-50%,-50%)`;
         } else {
           c.el.style.transform = world + `translate3d(${X.toFixed(4)}px,${Y.toFixed(4)}px,${Z.toFixed(4)}px) rotateY(${c.yaw.toFixed(6)}rad) rotateX(${c.pitch.toFixed(6)}rad) scale(${(c.s * zl).toFixed(6)}) translate(-50%,-50%)`;
         }
@@ -416,7 +419,7 @@
       drag.dx = dx; drag.dy = dy; drag.time = performance.now();
       moved += Math.abs(dx) + Math.abs(dy);
       if (shape === 2) {
-        if (drag.target) { const c = drag.target; c.grab = true; c.gx += dx / gz; c.gy += dy / gz; c.vx = c.vy = 0; }
+        if (drag.target) { GraphPhysics.wake(cards); const c = drag.target; c.grab = true; c.gx += dx / gz; c.gy += dy / gz; c.vx = c.vy = 0; }
         else { gpx += dx; gpy += dy; }
       } else if (shape === 1) { galaxyAngle += dx * .005; galaxyVelocity = clamp(dx * .005, -.05, .05); }
       else { ry += dx * .005; rx = clamp(rx - dy * .004, -1.1, 1.1); vry = clamp(dx * .005, -.05, .05); vrx = -dy * .004; }
