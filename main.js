@@ -307,7 +307,15 @@
         c.x += (tx - c.x) * ease; c.y += (ty - c.y) * ease; c.z += (tz - c.z) * ease;
         c.yaw += wrapA(tyaw - c.yaw) * ease; c.pitch += (tp - c.pitch) * ease; c.s += (ts - c.s) * .1;
         const X = c.x * R * zl, Y = c.y * R * zl, Z = c.z * R * zl;
-        c.el.style.transform = world + `translate3d(${X.toFixed(2)}px,${Y.toFixed(2)}px,${Z.toFixed(2)}px) rotateY(${c.yaw.toFixed(3)}rad) rotateX(${c.pitch.toFixed(3)}rad) scale(${(c.s * zl).toFixed(3)}) translate(-50%,-50%)`;
+        // Once the cloud is flat, avoid near-zero 3D rotations and subpixel raster flicker.
+        const flat = shape !== 0 && fl === 1 && Math.abs(wrapA(c.yaw)) < .001 && Math.abs(c.pitch) < .001 && Math.abs(Z) < .01;
+        if (flat) {
+          const px = shape === 2 ? Math.round(X * dpr) / dpr : X;
+          const py = shape === 2 ? Math.round(Y * dpr) / dpr : Y;
+          c.el.style.transform = `translate(${px.toFixed(4)}px,${py.toFixed(4)}px) scale(${(c.s * zl).toFixed(6)}) translate(-50%,-50%)`;
+        } else {
+          c.el.style.transform = world + `translate3d(${X.toFixed(4)}px,${Y.toFixed(4)}px,${Z.toFixed(4)}px) rotateY(${c.yaw.toFixed(6)}rad) rotateX(${c.pitch.toFixed(6)}rad) scale(${(c.s * zl).toFixed(6)}) translate(-50%,-50%)`;
+        }
         // глубина считается здесь же: порядок слоёв задаём сами, браузер 3D не сортирует — нет мигания
         const z1 = -X * sy + Z * cy, x1 = X * cy + Z * sy, y1 = Y * cx - z1 * sx, zv = (Y * sx + z1 * cx) / R;
         const pr = PERSP / (PERSP - zv * R); c.sx = x1 * pr; c.sy = y1 * pr;

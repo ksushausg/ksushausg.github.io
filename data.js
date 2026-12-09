@@ -1110,7 +1110,7 @@ const NODES = [
     "w": 165
   },
   {
-    "id": "asia-onigiri",
+    "id": "asia-tom-yam",
     "t": "img",
     "c": "asia",
     "w": 165
@@ -1397,7 +1397,7 @@ const EDGES = [
   ],
   [
     "asia",
-    "asia-onigiri"
+    "asia-tom-yam"
   ],
   [
     "serendipity",

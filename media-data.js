@@ -237,13 +237,13 @@ const MEDIA = {
     "alt": "хотите верьте"
   },
   "asia-udon": {
-    "src": "assets/exports/asset-10.webp",
-    "width": 1090,
-    "height": 1389,
+    "src": "assets/cases/asia-udon-small.webp",
+    "width": 785,
+    "height": 1000,
     "alt": "Лапша Удон"
   },
   "asia-tom-yam": {
-    "src": "assets/exports/asset-13.webp",
+    "src": "assets/cases/asia-tomyam-small.webp",
     "width": 729,
     "height": 735,
     "alt": "Суп Том ЯМ"
@@ -261,15 +261,15 @@ const MEDIA = {
     "alt": "Онигири с курицей"
   },
   "serendipity-home": {
-    "src": "assets/exports/serendipity-home.webp",
-    "width": 1440,
-    "height": 900,
-    "alt": "Serendipity — главная страница"
+    "src": "assets/cases/serendipity-collage-small.webp",
+    "width": 500,
+    "height": 1000,
+    "alt": "Serendipity — коллаж для обложки"
   },
   "serendipity-editor": {
-    "src": "assets/exports/serendipity-editor.webp",
-    "width": 1440,
-    "height": 900,
-    "alt": "Serendipity — холст и инструменты"
+    "src": "assets/cases/serendipity-map-small.webp",
+    "width": 1000,
+    "height": 563,
+    "alt": "Serendipity — случайная встреча"
   }
 };
