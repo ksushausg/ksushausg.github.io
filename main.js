@@ -38,9 +38,10 @@
     if (n.t === 'img') {
       const media = MEDIA[n.id];
       const width = Math.round(n.w * .58);
-      // Bound both dimensions of journal covers and spreads in the shared field.
-      const journalFit = n.c === 'mag' && media ? Math.min(1, 100 / Math.max(width, width * media.height / media.width)) : 1;
-      el.innerHTML = mediaMarkup(n.id, cs.title, Math.round(width * journalFit));
+      // Bound tall collages and journal pages by their longer side in the shared field.
+      const bounded = n.c === 'mag' || n.id === 'serendipity-home';
+      const fit = bounded && media ? Math.min(1, 100 / Math.max(width, width * media.height / media.width)) : 1;
+      el.innerHTML = mediaMarkup(n.id, cs.title, Math.round(width * fit));
     }
     else if (n.t === 'hub') el.innerHTML = `<span class="in"><b>${caseTitleMarkup(n.c)}</b></span>`;
     else if (n.t === 'num') el.innerHTML = `<span class="in"><b>${n.big}</b><span>${n.s}</span></span>`;
