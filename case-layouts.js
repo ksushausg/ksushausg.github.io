@@ -2520,7 +2520,7 @@ const CASE_LAYOUTS = {
     ],
     "fullLines": [],
     "embed": {
-      "src": "projects/harmful-advice/index.html",
+      "src": "projects/harmful-advice/index.html?v=20261209-independent-notes",
       "url": "https://ksushausg.github.io/kak-progulivat-rabotu/",
       "title": "Как правильно прогуливать работу"
     }
