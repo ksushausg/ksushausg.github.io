@@ -44,7 +44,7 @@
 #case.layout-case.is-focusing #desk,#case.layout-case.is-focusing>#case-close{opacity:0;pointer-events:none}
 .case-image-viewer{background:#070707;padding:60px 20px 20px}
 .case-image-viewer::backdrop{background:#070707}
-.case-image-viewer>img{outline:none}
+.case-image-viewer>img{position:absolute;left:50%;top:calc(50% + 20px);max-width:none;max-height:none;outline:none;transform:translate(-50%,-50%) rotate(var(--image-angle,0deg))}
 .case-image-viewer .lightbox-close{top:10px;right:20px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .case-image-viewer.has-live-artifact>img{display:none}
 .case-image-viewer .focused-artifact{width:100%;height:100%;margin:0;cursor:default}
@@ -59,7 +59,7 @@
 .case-inline-book .book-position,.case-image-viewer .book-position{font:400 11px/1.2 var(--sans);background:none;padding:0}
 .case-inline-book .book-help{bottom:30px;font-size:11px;max-width:95%;padding:6px 8px}
 #cv.viewport-resume{overflow:hidden;padding:64px 20px 20px}
-.viewport-resume .resume-a4{display:block;box-sizing:border-box;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:transparent;box-shadow:none}
+.viewport-resume .resume-a4{position:absolute;left:20px;top:64px;display:block;box-sizing:border-box;width:calc(100% - 40px);height:calc(100% - 84px);max-width:none;max-height:none;margin:0;transform:none;object-fit:contain;background:transparent;box-shadow:none}
 .viewport-resume .resume-toolbar{left:20px;right:20px;top:10px;gap:8px}
 .viewport-resume .resume-download{margin-right:auto}
 .resume-navigation{display:flex;gap:8px}
