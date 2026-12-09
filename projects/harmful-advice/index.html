@@ -253,6 +253,23 @@ footer { text-align: center; }
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
+
+/* Keep the alternating editorial layout in narrow windows and portfolio previews. */
+@media (min-width: 481px) and (max-width: 1000px) {
+  .tip { grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: clamp(16px, 3vw, 32px); }
+  .tip--right { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+  .tip--right .tip__art { order: 2; }
+  .tip__art { width: 100%; max-width: none; }
+  .tip__text { min-width: 0; max-width: none; }
+  .tip h2 { font-size: clamp(1.2rem, 3.2vw, 2rem); overflow-wrap: break-word; }
+}
+@media (max-width: 480px) {
+  .tip, .tip--right { grid-template-columns: minmax(0, 1fr); }
+  .tip--right .tip__art { order: 0; }
+  .tip__art { margin-inline: auto; }
+  .tip__text { min-width: 0; max-width: none; width: 100%; }
+}
+
 </style>
 </head>
 <body>
