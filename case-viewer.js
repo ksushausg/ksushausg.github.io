@@ -49,14 +49,25 @@
     const image = dialog.querySelector(':scope > img');
     image.src = source.currentSrc || source.src;
     image.alt = source.alt;
+    image.style.setProperty('--image-angle',button.style.getPropertyValue('--angle')||'0deg');
+    const fitImage=()=>{
+      const angle=parseFloat(image.style.getPropertyValue('--image-angle'))*Math.PI/180;
+      const w=image.naturalWidth||source.naturalWidth,h=image.naturalHeight||source.naturalHeight;
+      if(!w||!h)return;
+      const c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+      const k=Math.min((innerWidth-40)/(w*c+h*s),(innerHeight-90)/(w*s+h*c));
+      image.style.width=`${w*k}px`;image.style.height=`${h*k}px`;
+    };
+    image.onload=fitImage;
     const from = source.getBoundingClientRect();
     dialog.showModal();
     root.classList.add('is-focusing');
     image.focus({preventScroll:true});
     const to = image.getBoundingClientRect();
+    fitImage();
     if (!reduced()) image.animate([
-      {transform:`translate(${from.x+from.width/2-to.x-to.width/2}px,${from.y+from.height/2-to.y-to.height/2}px) scale(${from.width/to.width},${from.height/to.height})`,opacity:.6},
-      {transform:'none',opacity:1}
+      {opacity:.2},
+      {opacity:1}
     ], {duration:260,easing:'cubic-bezier(.2,.75,.25,1)'});
     const full = new Image(); full.src = button.dataset.full;
     full.decode().then(() => { if (generation === zoomGeneration && dialog.open) image.src = full.src; }).catch(() => {});
