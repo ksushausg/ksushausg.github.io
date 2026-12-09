@@ -271,11 +271,16 @@ footer { text-align: center; }
 }
 
 
-/* Drag offsets use positioned layout so floating animations cannot overwrite them. */
-.drag,.movable-copy,.card{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.float.drag{position:absolute}
-.drag{translate:none}
-.dragging{cursor:grabbing!important}
+
+/* Movement is independent of original left/right positioning and floating transforms. */
+.drag,.movable-copy,.card{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;translate:var(--move-x,0px) var(--move-y,0px)}
+.float.drag,.lib__sticker.drag,.excuse__box>svg.drag{position:absolute}
+.dragging{cursor:grabbing!important;animation-play-state:paused!important}
+.is-dragging,.is-dragging *{user-select:none!important;-webkit-user-select:none!important}
+.is-dragging *::selection{background:transparent}
+.hero__title{user-select:none;-webkit-user-select:none}
+.hero__lead{background:transparent}
+.drag:focus:not(:focus-visible),.movable-copy:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
@@ -346,8 +351,8 @@ footer { text-align: center; }
     Вас спросили про отчёт,<br>
     Не краснейте, не молчите,<br>
     Не глядите в потолок.<br>
-    Громко скажите: <em>«Синхронимся»</em>&nbsp;—<br>
-    И никто не разберёт.
+    Отвечайте: <em>«Всё в работе!»</em> —<br>
+Пусть начальство дальше ждёт.
     <cite>по мотивам «Вредных советов» Григория Остера</cite>
   </blockquote>
 </div>
@@ -965,6 +970,24 @@ footer { text-align: center; }
   </div>
 </section>
 
+<section class="excuse" aria-labelledby="excuse-title">
+  <div class="excuse__box">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 292 292" class="icon" aria-hidden="true">
+<path d="M24 172 L228 160 L232 190 L26 200 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M22 132 L60 126 L62 178 L24 182 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M196 128 C226 136 236 160 240 184 L230 196 L224 184 L212 192 C210 170 196 156 186 146 Z" fill="#F5A3C7" stroke="#FF1F8E" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M26 118 L188 88 L220 100 L216 132 L186 134 L44 150 Z" fill="#000000" stroke="#C8FF00" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+<g transform="translate(120 116) rotate(-10) scale(1.15)"><path d="M-20 4 L-6 -14 L22 -8 L14 10 Z" fill="#C8FF00"/><path d="M-6 -2 L12 -4" stroke="#000000" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M176 132 L181.0 148 L186 132 Z" fill="#FFFFFF"/><path d="M196 130 L200.5 144 L205 130 Z" fill="#FFFFFF"/>
+<path d="M40 186 L210 176" fill="none" stroke="#C8FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 108 L56 96 M74 104 L72 92 M88 102 L88 90" fill="none" stroke="#C8FF00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+    <h2 id="excuse-title">Где вы были последние два часа?</h2>
+    <p>Если все советы не сработали и вас всё-таки спросили — нажмите кнопку.</p>
+    <p class="excuse__out" id="excuse-out" aria-live="polite">…</p>
+    <button type="button" id="excuse-btn">Выдать отмазку</button>
+  </div>
+</section>
 <footer>
   <p>Все советы на этой странице — вредные. Автор не отвечает за выговоры, лишения премий и внезапные повышения до руководителя, который всё это давно знает, потому что сам так делал.</p>
   <p class="pack"><a href="https://t.me/addstickers/CorporateCulture" rel="noopener">Забрать стикеры для НЕпродуктивной работы в Telegram</a></p>
@@ -1044,31 +1067,44 @@ apply();
 </script>
 <script>
 (() => {
-const selector='.drag,.movable-copy,.card';
-document.querySelectorAll('.float,.sticker,.tip__art,.tip__note,.lib__sticker').forEach(e=>e.classList.add('drag'));
-document.querySelectorAll('.tip__text,.hero__lead,.epigraph blockquote,.lib__lead,.rules,footer p').forEach(e=>e.classList.add('movable-copy'));
-let drag=null,z=100;
+const targets='.drag,.movable-copy,.card';
+document.querySelectorAll('.float,.sticker,.tip__art,.tip__note,.lib__sticker,.excuse__box>svg').forEach(e=>e.classList.add('drag'));
+document.querySelectorAll('.tip__text,.hero__lead,.epigraph blockquote,.lib__lead,.rules,footer p,.excuse__box>h2,.excuse__box>p').forEach(e=>e.classList.add('movable-copy'));
+const offsets=new WeakMap();let active=null,z=100;
+function place(el,x,y){offsets.set(el,{x,y});el.style.setProperty('--move-x',x+'px');el.style.setProperty('--move-y',y+'px');}
+function inverseParent(el){
+ let m=new DOMMatrix();
+ for(let p=el.parentElement;p;p=p.parentElement){const t=getComputedStyle(p).transform;if(t&&t!=='none')m=new DOMMatrix(t).multiply(m);}
+ return m.inverse();
+}
 document.addEventListener('pointerdown',e=>{
- const el=e.target.closest(selector);
+ const el=e.target.closest(targets);
  if(!el||e.button!==0||e.altKey||e.target.closest('button,a,input,textarea,select'))return;
- drag={el,id:e.pointerId,x:e.clientX,y:e.clientY,dx:parseFloat(el.style.left)||0,dy:parseFloat(el.style.top)||0};
- el.setPointerCapture(e.pointerId);el.style.zIndex=++z;el.classList.add('dragging');e.preventDefault();
+ const o=offsets.get(el)||{x:0,y:0};
+ active={el,id:e.pointerId,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y,inverse:inverseParent(el)};
+ el.setPointerCapture(e.pointerId);el.style.zIndex=++z;el.classList.add('dragging');document.body.classList.add('is-dragging');
+ getSelection()?.removeAllRanges();e.preventDefault();
 });
 document.addEventListener('pointermove',e=>{
- if(!drag||drag.id!==e.pointerId)return;
- drag.el.style.left=(drag.dx+e.clientX-drag.x)+'px';
- drag.el.style.top=(drag.dy+e.clientY-drag.y)+'px';e.preventDefault();
+ if(!active||active.id!==e.pointerId)return;
+ const d=new DOMPoint(e.clientX-active.x,e.clientY-active.y).matrixTransform(active.inverse);
+ place(active.el,active.ox+d.x-active.inverse.e,active.oy+d.y-active.inverse.f);e.preventDefault();
 },{passive:false});
-function end(e){if(drag&&drag.id===e.pointerId){drag.el.classList.remove('dragging');drag=null;}}
-document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
-document.querySelectorAll(selector).forEach(el=>{
+function end(e){if(!active||active.id!==e.pointerId)return;active.el.classList.remove('dragging');active=null;document.body.classList.remove('is-dragging');}
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);document.addEventListener('lostpointercapture',end);
+document.querySelectorAll(targets).forEach(el=>{
  el.tabIndex=0;
  el.addEventListener('keydown',e=>{
  if(e.target!==el)return;
- const step=e.shiftKey?24:6,delta={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
- if(!delta)return;e.preventDefault();e.stopPropagation();
- el.style.left=((parseFloat(el.style.left)||0)+delta[0])+'px';el.style.top=((parseFloat(el.style.top)||0)+delta[1])+'px';el.style.zIndex=++z;
+ const s=e.shiftKey?24:6,d={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(!d)return;
+ e.preventDefault();e.stopPropagation();const o=offsets.get(el)||{x:0,y:0};place(el,o.x+d[0],o.y+d[1]);
  });
+});
+const messages=[...document.querySelectorAll('.card__msg')].map(e=>e.textContent.trim());
+let bag=[];const button=document.getElementById('excuse-btn'),output=document.getElementById('excuse-out');
+button.addEventListener('click',()=>{
+ if(!bag.length){bag=messages.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
+ output.textContent=bag.pop();button.textContent='Ещё одну';
 });
 })();
 </script>
