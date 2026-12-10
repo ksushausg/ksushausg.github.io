@@ -243,6 +243,9 @@ function arrange() {
       const points=bounds.map(b=>({x:b.x+b.width/2,y:b.y+b.height/2}));
       const dx=points[1].x-points[0].x,dy=points[1].y-points[0].y,length=Math.hypot(dx,dy)||1,nx=dx/length,ny=dy/length;
       const radii=bounds.map(b=>Math.min(Math.abs(nx)>1e-6?b.width/2/Math.abs(nx):Infinity,Math.abs(ny)>1e-6?b.height/2/Math.abs(ny):Infinity));
+      const gap=Math.max(0,length-radii[0]-radii[1]);
+      const size=Math.min(geometry.portrait?24:28,Math.max(6,gap-4));
+      arrow.style.width=arrow.style.height=`${size}px`;
       const origin=desk.getBoundingClientRect();
       arrow.style.left=`${(points[0].x+points[1].x+nx*(radii[0]-radii[1]))/2-origin.x}px`;
       arrow.style.top=`${(points[0].y+points[1].y+ny*(radii[0]-radii[1]))/2-origin.y}px`;
