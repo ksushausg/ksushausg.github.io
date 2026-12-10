@@ -120,11 +120,18 @@ function arrange() {
   const W=root.clientWidth,H=root.clientHeight,portrait=W/H<1.05;
   const metaH=portrait?40:Math.max(36,H*(layout.height-layout.footerY)/layout.height);
   const copyY=portrait?44:0,hasGallery=caseID!=='mag'&&layout.images.some(i=>i.field==='gallery');
-  const contentH=(H-metaH-copyY)*(portrait&&hasGallery?.64:1);
+  const compactArt=caseID==='art';
+  const emptyRows=compactArt?layout.rows.filter(r=>r.cells.every(c=>!c.items.length)):[];
+  const compactY=y=>y-emptyRows.reduce((n,r)=>n+Math.max(0,Math.min(r.height,y-r.y)),0);
+  const copyUnits=compactY(layout.footerY);
+  const contentH=(H-metaH-copyY)*(portrait&&hasGallery?(compactArt?.36:.64):1);
+  const copyAt=y=>portrait&&compactArt
+    ? y<=layout.header?y/layout.header*44:44+(compactY(y)-layout.header)/(copyUnits-layout.header)*(contentH-44)
+    : compactY(y)/copyUnits*contentH;
   const copyW=portrait?W:W*layout.panel/layout.width,railW=copyW*layout.rail/layout.panel;
   const gallery=portrait?{x:0,y:copyY+contentH,w:W,h:H-metaH-copyY-contentH}:{x:copyW,y:0,w:W-copyW,h:H};
   const xCopy=x=>x/layout.panel*copyW;
-  const yCopy=y=>y<=layout.footerY+.05?copyY+Math.min(y,layout.footerY)/layout.footerY*contentH:portrait?H-metaH+(y-layout.footerY)/(layout.height-layout.footerY)*metaH:contentH+(y-layout.footerY)/(layout.height-layout.footerY)*metaH;
+  const yCopy=y=>y<=layout.footerY+.05?copyY+copyAt(Math.min(y,layout.footerY)):portrait?H-metaH+(y-layout.footerY)/(layout.height-layout.footerY)*metaH:contentH+(y-layout.footerY)/(layout.height-layout.footerY)*metaH;
   const pad=Math.max(4,Math.min(9,4*Math.min(copyW/layout.panel,contentH/layout.footerY)));
   geometry={W,H,portrait,copyW,copyY,contentH,metaH,gallery,pad,xCopy,yCopy};
   canvas.classList.toggle('portrait-case',portrait);
@@ -134,10 +141,12 @@ function arrange() {
   const copy=canvas.querySelector('.case-copy');
   Object.assign(copy.style,{left:'0px',top:`${copyY}px`,width:`${copyW}px`,height:`${contentH}px`});
   const header=copy.querySelector('.case-heading');
-  header.style.height=`${layout.header/layout.footerY*contentH}px`;
+  header.style.height=`${copyAt(layout.header)}px`;
   copy.querySelectorAll('.case-grid-row').forEach(row=>{
-    row.style.top=`${Number(row.dataset.y)/layout.footerY*contentH}px`;
-    row.style.height=`${Number(row.dataset.height)/layout.footerY*contentH}px`;
+    const y=Number(row.dataset.y),h=Number(row.dataset.height);
+    row.style.display=compactArt&&row.classList.contains('is-empty')?'none':'';
+    row.style.top=`${copyAt(y)}px`;
+    row.style.height=`${copyAt(y+h)-copyAt(y)}px`;
   });
   const actions=copy.querySelector('.case-actions');
   if(actions)Object.assign(actions.style,{left:`${railW}px`,top:`${(layout.footerY-22.4)/layout.footerY*contentH}px`,width:`${copyW-railW}px`,height:`${22.4/layout.footerY*contentH}px`});
@@ -156,6 +165,7 @@ function arrange() {
   }
   const heading=header.querySelector('h1'),title=heading.querySelector('span');
   let titleSize=Math.min(portrait?32:60,24*Math.min(copyW/layout.panel,contentH/layout.footerY));
+  if(portrait&&compactArt)titleSize=24;
   heading.style.fontSize=`${titleSize}px`;
   for(let k=0;k<60;k++){
     const b=heading.getBoundingClientRect(),r=title.getBoundingClientRect();
@@ -168,7 +178,7 @@ function arrange() {
     if(portrait&&horizontal){
       const y=yCopy(rule.y1);
       if(rule.y1<=layout.footerY+.05)lines.push([0,y,W,y]);
-      if(rule.full&&hasGallery){const gy=gallery.y+rule.y1/layout.height*gallery.h;lines.push([0,gy,W,gy]);}
+      if(rule.full&&hasGallery&&!compactArt){const gy=gallery.y+rule.y1/layout.height*gallery.h;lines.push([0,gy,W,gy]);}
     }else if(horizontal)lines.push([0,yCopy(rule.y1),rule.full?W:copyW,yCopy(rule.y1)]);
     else{
       const x=xCopy(rule.x1);
@@ -176,6 +186,7 @@ function arrange() {
       lines.push([x,rule.y1<1?0:yCopy(rule.y1),x,yCopy(rule.y2)]);
     }
   }
+  if(portrait&&compactArt)for(const y of [0,.39,.69])lines.push([0,gallery.y+gallery.h*y,W,gallery.y+gallery.h*y]);
   if(portrait)lines.push([0,H-metaH,W,H-metaH]);
   canvas.querySelector('.case-rules').innerHTML=lines.map(a=>`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}"/>`).join('');
   // Fit the visible composition, rather than shrinking it with the empty source canvas.
@@ -249,6 +260,26 @@ function arrange() {
     });
     const d=layout.images.find(d=>!pairs.flat().includes(d.id)&&d.field==='gallery');
     if(d){const k=Math.min(W*.29/d.w,(gallery.h-pad*4)/d.h);put(d,W*.82,gallery.y+gallery.h/2,d.w*k,d.h*k);}
+  }
+  if(portrait&&compactArt){
+    const put=(d,x,y,w,h)=>{
+      const el=canvas.querySelector(`[data-id="${d.id}"]`);
+      Object.assign(el.style,{left:`${x-w/2}px`,top:`${y-h/2}px`,width:`${w}px`,height:`${h}px`});
+      el.dataset.centerX=x;el.dataset.centerY=y;
+    };
+    const products=['323:1384','323:1382','323:1383'];
+    products.forEach((id,i)=>{
+      const d=layout.images.find(d=>d.id===id);
+      const k=Math.min(W*.25/d.w,gallery.h*.33/d.h);
+      put(d,W*[.19,.5,.81][i],gallery.y+gallery.h*.19,d.w*k,d.h*k);
+    });
+    arrowPairs.art.forEach((ids,row)=>{
+      const ds=ids.map(id=>layout.images.find(d=>d.id===id)),ratios=ds.map(d=>d.w/d.h),gap=22;
+      const h=Math.min(gallery.h*.26,(W-pad*4-gap)/(ratios[0]+ratios[1]));
+      const x=W/2,y=gallery.y+gallery.h*(row===0?.53:.84);
+      put(ds[0],x-gap/2-h*ratios[0]/2,y,h*ratios[0],h);
+      put(ds[1],x+gap/2+h*ratios[1]/2,y,h*ratios[1],h);
+    });
   }
   updateArrows();
 }
