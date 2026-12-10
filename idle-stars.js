@@ -15,13 +15,11 @@ class AvatarStars {
       const a = indices[k] * 3, b = indices[k + 1] * 3, c = indices[k + 2] * 3;
       const u = Math.sqrt(random(id + 19.7)), v = random(id + 41.2);
       const p = [0, 1, 2].map(j => (1 - u) * positions[a + j] + u * (1 - v) * positions[b + j] + u * v * positions[c + j]);
-      // A spiral galaxy mixed with distant stars, reaching every edge.
-      const radius = Math.sqrt(random(id + 113.4));
-      const galaxy = random(id + 14.4) < .5;
-      const theta = Math.floor(random(id + 63.8) * 3) * Math.PI * 2 / 3 + radius * 7 + (random(id + 88.3) - .5) * .6;
+      // Wide spiral arms and a diffuse field share the artifact coordinates.
       this.points.push({ p, seed,
-        x: galaxy ? .5 + Math.cos(theta) * radius * .49 : random(id + 22.9),
-        y: galaxy ? .5 + Math.sin(theta) * radius * .28 : random(id + 35.3),
+        x: random(id + 22.9), y: random(id + 35.3),
+        arm: random(id + 14.4) < .64,
+        spread: (random(id + 63.8) + random(id + 88.3) + random(id + 113.4) - 1.5) * 1.6,
         size: .28 + Math.pow(random(id + 18.3), 4) * 1.05,
         phase: random(id + 55.1) * Math.PI * 2 });
     }
@@ -45,14 +43,20 @@ class AvatarStars {
       const orbit = reduced ? 0 : Math.sin(local * Math.PI) * (star.seed - .5) * 160;
       let targetX=star.x*width-width/2,targetY=star.y*height-height/2;
       if(spiral){
-        const sample=PortfolioGeometry.sampleSpiral(spiral,star.seed,(star.x-.5)*1.5);
-        const point=PortfolioGeometry.spiralPoint(spiral,sample,rotation,zoom);
-        targetX=point.x;targetY=point.y;
+        if(star.arm){
+          const sample=PortfolioGeometry.sampleSpiral(spiral,star.seed);
+          sample.r+=star.spread*Math.min(width,height)*.075;
+          const point=PortfolioGeometry.spiralPoint(spiral,sample,rotation,zoom);
+          targetX=point.x;targetY=point.y;
+        }else{
+          targetX=(star.x-.5)*width*1.35*zoom;
+          targetY=(star.y-.5)*height*1.1*zoom;
+        }
       }
       const px=width/2+panX+x*(1-ease)+targetX*ease+orbit;
       const py=centerY+panY+y*(1-ease)+targetY*ease;
       const twinkle = reduced ? .8 : .65 + .35 * Math.sin(time * .8 + star.phase) ** 2;
-      ctx.globalAlpha = opacity * Math.min(1, local * 12) * twinkle * (.4 + .6 * ease);
+      ctx.globalAlpha = opacity * Math.min(1, local * 12) * twinkle * (.4 + .6 * ease) * (spiral ? (star.arm ? .8 : .45) : 1);
       ctx.beginPath(); ctx.arc(px, py, star.size, 0, Math.PI * 2); ctx.fill();
       if (star.seed > .975) {
         ctx.globalAlpha *= .2;

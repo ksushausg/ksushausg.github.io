@@ -278,11 +278,11 @@
       gT += ((shape === 2 ? 1 : 0) - gT) * .06;
       const g = gT < .001 ? 0 : gT > .999 ? 1 : gT, e = g * g * (3 - 2 * g);
       const rotationStep = clamp(elapsed / (1000 / 60), .25, 2);
-      if (!(drag && shape === 1)) {
+      if (!(drag && shape === 1) && !(shape === 1 && galaxyZoom > 1.01)) {
         galaxyAngle += galaxyVelocity * rotationStep;
         galaxyVelocity += (-SPIN - galaxyVelocity) * .03;
       }
-      if (!drag) {
+      if (!drag && !(shape === 0 && zf > 1.01)) {
         ry += vry * rotationStep; rx = clamp(rx + vrx * rotationStep, -1.1, 1.1);
         vry += ((hovered && shape === 0 ? SPIN * .25 : SPIN) - vry) * .03; vrx *= .93;
         tX += (my * .18 - tX) * .03; tY += (mx * .22 - tY) * .03;
@@ -292,7 +292,8 @@
       const wy = shape === 1 ? 0 : (ry + tY) * (1 - fl), wx = shape === 1 ? 0 : (rx + tX) * (1 - fl);
       const cy = Math.cos(wy), sy = Math.sin(wy), cx = Math.cos(wx), sx = Math.sin(wx);
       const amp = reduce ? 0 : .018, zl = 1 + ((shape === 1 ? galaxyZoom : zf) - 1) * (1 - e);
-      const world = `perspective(${PERSP}px) rotateX(${wx.toFixed(4)}rad) rotateY(${wy.toFixed(4)}rad) `;
+      const perspective = PERSP * zl;
+      const world = `perspective(${perspective}px) rotateX(${wx.toFixed(4)}rad) rotateY(${wy.toFixed(4)}rad) `;
 
       if (shape === 2 && e > .9) { // связи тянут мягко, узлы расталкиваются, всё вязнет и остаётся там, куда приехало
         GraphPhysics.step(cards, edges, clamp(elapsed / (1000 / 60), .25, 2));
@@ -333,8 +334,8 @@
           c.el.style.transform = world + `translate3d(${X.toFixed(4)}px,${Y.toFixed(4)}px,${Z.toFixed(4)}px) rotateY(${c.yaw.toFixed(6)}rad) rotateX(${c.pitch.toFixed(6)}rad) scale(${(c.s * zl).toFixed(6)}) translate(-50%,-50%)`;
         }
         // глубина считается здесь же: порядок слоёв задаём сами, браузер 3D не сортирует — нет мигания
-        const z1 = -X * sy + Z * cy, x1 = X * cy + Z * sy, y1 = Y * cx - z1 * sx, zv = (Y * sx + z1 * cx) / R;
-        const pr = PERSP / (PERSP - zv * R); c.sx = x1 * pr; c.sy = y1 * pr;
+        const z1 = -X * sy + Z * cy, x1 = X * cy + Z * sy, y1 = Y * cx - z1 * sx, zv = (Y * sx + z1 * cx) / (R * zl);
+        const pr = perspective / (perspective - zv * R * zl); c.sx = x1 * pr; c.sy = y1 * pr;
         const zi = c.hover ? 3000 : fl > .5 ? 1500 : 1000 + Math.round(zv * 40) * 10 + (zv >= 0 ? 10 : -10);
         if (zi !== c.zi) { c.zi = zi; c.el.style.zIndex = zi; }
         const match = c.n.t === 'cv' || ((!area || (c.areas ? c.areas.includes(area) : false)) && (!inst || c.inst.includes(inst)));
@@ -370,7 +371,7 @@
       if (avatarStars && co <= 0) avatarStars.ctx.clearRect(0, 0, avatarStars.canvas.width, avatarStars.canvas.height);
       if (mesh && co > 0) {
         // Expand the drawing surface with the zoom so its edges never clip the model.
-        const modelHeight = Math.min(R * 1.32 * (1 - rT * .58) * zl, H * .78, W * .8);
+        const modelHeight = Math.min(R * 1.32 * (1 - rT * .58), H * .78, W * .8);
         const surfaceSize = Math.ceil(Math.max(R * 1.7, modelHeight * 1.35));
         if (CW !== surfaceSize || CH !== surfaceSize) {
           CW = CH = surfaceSize;
@@ -416,12 +417,12 @@
   }
   function zoomAt(factor,x,y) {
     if (shape !== 2) {
-      const old=shape===1?galaxyZoom:zf,next=clamp(old*factor,.6,3.2),ratio=next/old,cx=x-W/2,cy=y-fieldCenterY;
+      const old=shape===1?galaxyZoom:zf,next=clamp(old*factor,.6,8),ratio=next/old,cx=x-W/2,cy=y-fieldCenterY;
       if(shape===1){galaxyPanX=cx-(cx-galaxyPanX)*ratio;galaxyPanY=cy-(cy-galaxyPanY)*ratio;galaxyZoom=next;}
       else{planetPanX=cx-(cx-planetPanX)*ratio;planetPanY=cy-(cy-planetPanY)*ratio;zf=next;}
       return;
     }
-    const next=clamp(gz*factor,.45,5),ratio=next/gz;
+    const next=clamp(gz*factor,.45,10),ratio=next/gz;
     const cx=x-W/2,cy=y-fieldCenterY;
     gpx=cx-(cx-gpx)*ratio;gpy=cy-(cy-gpy)*ratio;gz=next;
   }
