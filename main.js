@@ -227,6 +227,7 @@
   const SPIN = reduce ? 0 : .0011;
   let ry = .4, rx = -.1, vry = SPIN, vrx = 0, tX = 0, tY = 0;
   // Galaxy motion and zoom never inherit the planet's orientation or input.
+  let planetPanX=0,planetPanY=0,galaxyPanX=0,galaxyPanY=0;
   let galaxyAngle = -.4, galaxyVelocity = -SPIN, galaxyZoom = 1;
   let shape = 0, gT = 0, fT = 0, rT = 0, area = null, gz = 1, gpx = 0, gpy = 0, zf = 1, inst = null;
   let drag = null, moved = 0, hovered = null, mx = 0, my = 0, paused = false, t0 = performance.now();
@@ -296,6 +297,8 @@
       if (shape === 2 && e > .9) { // связи тянут мягко, узлы расталкиваются, всё вязнет и остаётся там, куда приехало
         GraphPhysics.step(cards, edges, clamp(elapsed / (1000 / 60), .25, 2));
       }
+      const panX=shape===0?planetPanX:shape===1?galaxyPanX:0,panY=shape===0?planetPanY:shape===1?galaxyPanY:0;
+      scene.style.transform=`translate(${panX}px,${panY}px)`;
       cards.forEach(c => {
         if (age < c.born) return;
         let tx, ty, tz, tyaw, tp, ts;
@@ -382,7 +385,7 @@
         const hpx = modelHeight; gl.uniform2f(mesh.s, hpx * 2 / CW, hpx * 2 / CH);
         gl.uniform1f(mesh.decay, particleProgress);
         gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
-        if (avatarStars) avatarStars.draw({ width: W, height: H, dpr, progress: particleProgress, yaw: ya, pitch: xa, modelHeight, time: t, opacity: co, reduced: reduce, spiral: spiralPattern, rotation: galaxyAngle, zoom: galaxyZoom });
+        if (avatarStars) avatarStars.draw({ width: W, height: H, dpr, progress: particleProgress, yaw: ya, pitch: xa, modelHeight, time: t, opacity: co, reduced: reduce, spiral: shape===1?spiralPattern:null, rotation: galaxyAngle, zoom: galaxyZoom, centerY:fieldCenterY, panX, panY });
       }
     }
     requestAnimationFrame(frame);
@@ -413,8 +416,9 @@
   }
   function zoomAt(factor,x,y) {
     if (shape !== 2) {
-      if (shape === 1) galaxyZoom=clamp(galaxyZoom*factor,.6,3.2);
-      else zf=clamp(zf*factor,.6,3.2);
+      const old=shape===1?galaxyZoom:zf,next=clamp(old*factor,.6,3.2),ratio=next/old,cx=x-W/2,cy=y-fieldCenterY;
+      if(shape===1){galaxyPanX=cx-(cx-galaxyPanX)*ratio;galaxyPanY=cy-(cy-galaxyPanY)*ratio;galaxyZoom=next;}
+      else{planetPanX=cx-(cx-planetPanX)*ratio;planetPanY=cy-(cy-planetPanY)*ratio;zf=next;}
       return;
     }
     const next=clamp(gz*factor,.45,5),ratio=next/gz;
@@ -451,7 +455,7 @@
         const next=pinchState();
         if(pinch) {
           zoomAt(next.distance/pinch.distance,pinch.x,pinch.y);
-          if(shape===2){gpx+=next.x-pinch.x;gpy+=next.y-pinch.y;}
+          if(shape===2){gpx+=next.x-pinch.x;gpy+=next.y-pinch.y;}else if(shape===1){galaxyPanX+=next.x-pinch.x;galaxyPanY+=next.y-pinch.y;}else{planetPanX+=next.x-pinch.x;planetPanY+=next.y-pinch.y;}
         }
         pinch=next;
       }
@@ -463,8 +467,9 @@
       drag.dx = dx; drag.dy = dy; drag.time = performance.now();
       moved += Math.abs(dx) + Math.abs(dy);
       if (shape === 2) {
-        if (drag.target) { GraphPhysics.wake(cards); const c = drag.target; c.grab = true; c.gx += dx / gz; c.gy += dy / gz; c.vx = c.vy = 0; }
+        if (drag.target && e.pointerType!=='touch') { GraphPhysics.wake(cards); const c = drag.target; c.grab = true; c.gx += dx / gz; c.gy += dy / gz; c.vx = c.vy = 0; }
         else { gpx += dx; gpy += dy; }
+      } else if (e.pointerType==='touch'&&(shape===1?galaxyZoom:zf)>1.01) { if(shape===1){galaxyPanX+=dx;galaxyPanY+=dy;}else{planetPanX+=dx;planetPanY+=dy;}
       } else if (shape === 1) { galaxyAngle += dx * .005; galaxyVelocity = clamp(dx * .005, -.05, .05); }
       else { ry += dx * .005; rx = clamp(rx - dy * .004, -1.1, 1.1); vry = clamp(dx * .005, -.05, .05); vrx = -dy * .004; }
       drag.x = e.clientX; drag.y = e.clientY;
@@ -472,7 +477,7 @@
   });
   stage.addEventListener('pointerup', e => {
     pointers.delete(e.pointerId);
-    if(multiTouch){pinch=null;if(!pointers.size){multiTouch=false;stage.classList.remove('drag');}return;}
+    if(multiTouch){pinch=null;if(pointers.size===1){const p=[...pointers.values()][0];multiTouch=false;drag={x:p.x,y:p.y,target:null};moved=Infinity;}else if(!pointers.size){multiTouch=false;stage.classList.remove('drag');}return;}
     if (!drag) return;
     const c = drag.target, click = moved < 6;
     if (c && shape === 2 && !click) {
@@ -486,7 +491,7 @@
     e.preventDefault();
     zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)),e.clientX,e.clientY);
   }, { passive: false });
-  stage.addEventListener('dblclick', e => { if (!cardOf(e.target)) { if (shape === 2) fitGraph(); else if (shape === 1) galaxyZoom = 1; else zf = 1; } });
+  stage.addEventListener('dblclick', e => { if (!cardOf(e.target)) { if (shape === 2) fitGraph(); else if (shape === 1) {galaxyZoom=1;galaxyPanX=galaxyPanY=0;} else {zf=1;planetPanX=planetPanY=0;} } });
   stage.addEventListener('pointercancel', () => { if (drag?.target) drag.target.grab = false; pointers.clear();pinch=null;multiTouch=false;drag = null;stage.classList.remove('drag'); });
   stage.addEventListener('pointerleave', () => setHover(null));
   scene.addEventListener('keydown', e => { if (e.key === 'Enter') { const c = cardOf(e.target); if (c) activate(c); } });

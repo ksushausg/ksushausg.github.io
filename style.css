@@ -59,6 +59,9 @@ body.graph-hover #hud.on{opacity:1}
 #hud-t{margin-top:8px;font-size:clamp(22px,2.5vw,36px);line-height:1.15;font-weight:500;letter-spacing:.015em}
 
 @media (max-width:640px){
+  .chrome.top{flex-direction:column;align-items:flex-start;gap:14px}
+  .chrome.top .who{white-space:nowrap}
+  .chrome.top .modes{width:100%;justify-content:space-between}
   .chrome{padding:14px 16px}
   .who>span:not(.text-backing){display:none}
   .modes{gap:12px}

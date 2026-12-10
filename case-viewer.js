@@ -219,6 +219,14 @@ function arrange() {
   }
   const embed=canvas.querySelector('.case-site-preview');
   if(embed){
+    const mobile=W<=760,mode=mobile?'snapshot':'live';
+    if(embed.dataset.mode!==mode){
+      const media=document.createElement(mobile?'img':'iframe');
+      media.src=mobile?'assets/cases/sovety-website.webp':layout.embed.src;
+      if(mobile)media.alt='Первый экран Вредных советов';
+      else{media.title=layout.embed.title;media.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups');}
+      embed.replaceChildren(media);embed.dataset.mode=mode;embed.style.background=mobile?'#070707':'white';
+    }
     const inset=pad*2,top=portrait?gallery.y+inset:60;
     Object.assign(embed.style,{left:`${gallery.x+inset}px`,top:`${top}px`,width:`${gallery.w-inset*2}px`,height:`${(portrait?gallery.y+gallery.h:H)-top-inset}px`});
   }
@@ -228,6 +236,19 @@ function arrange() {
     const left=Math.max(railW+pad,(source.x-source.w/2)/layout.width*W),right=Math.min(W-pad,(source.x+source.w/2)/layout.width*W);
     const top=yCopy(layout.header)+pad*2,bottom=yCopy(caption?.y||layout.footerY)-pad*2;
     Object.assign(book.style,{left:`${left}px`,top:`${top}px`,width:`${right-left}px`,height:`${bottom-top}px`});
+  }
+  if(portrait&&caseID==='kso'){
+    const put=(d,x,y,w,h)=>{const el=canvas.querySelector(`[data-id="${d.id}"]`);Object.assign(el.style,{left:`${x-w/2}px`,top:`${y-h/2}px`,width:`${w}px`,height:`${h}px`});el.dataset.centerX=x;el.dataset.centerY=y;};
+    const pairs=arrowPairs.kso;
+    pairs.forEach((ids,row)=>{
+      const ds=ids.map(id=>layout.images.find(d=>d.id===id)),ratios=ds.map(d=>d.w/d.h);
+      const h=Math.min((gallery.h-pad*4)/2*.82,(W*.62-30)/(ratios[0]+ratios[1])),gap=22;
+      const x=W*.32,y=gallery.y+gallery.h*(row===0?.27:.73);
+      put(ds[0],x-gap/2-h*ratios[0]/2,y,h*ratios[0],h);
+      put(ds[1],x+gap/2+h*ratios[1]/2,y,h*ratios[1],h);
+    });
+    const d=layout.images.find(d=>!pairs.flat().includes(d.id)&&d.field==='gallery');
+    if(d){const k=Math.min(W*.29/d.w,(gallery.h-pad*4)/d.h);put(d,W*.82,gallery.y+gallery.h/2,d.w*k,d.h*k);}
   }
   updateArrows();
 }
@@ -269,13 +290,14 @@ window.openCase = function openCase(id,onClose,fromSequence=false){
   const layout=CASE_LAYOUTS[id];if(!layout)return;
   if(dialog.open)closeImage(true);
   if(!fromSequence&&root.hidden)opener=document.activeElement;
+  document.body.classList.add('case-open');
   caseID=id;callback=onClose;drag=null;
   root.className='layout-case viewport-case';root.hidden=false;root.scrollTop=0;
   root.setAttribute('aria-label',layout.title);
   const areas=(CASE_AREAS[id]||[]).map(key=>AREAS[key].name).join(', ');
   const places=caseInstitutions(id).map(key=>INSTS[key]).filter(Boolean).join(', ');
   desk.className='case-layout-desk';
-  desk.innerHTML=`${navigation(id)}<div class="case-canvas" data-case="${id}"><svg class="case-rules" aria-hidden="true"></svg><article class="case-copy"><header class="case-heading"><div class="case-rail" aria-hidden="true"></div><h1><span>${esc(layout.title)}</span></h1></header>${layout.rows.map(row=>renderRow(row,layout)).join('')}${layout.links?`<div class="case-actions">${layout.links.map(link=>`<a href="${esc(link.url)}" style="--action-color:${link.color}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join('')}</div>`:''}</article><footer class="layout-meta"><span>${esc(areas)}</span><span>${esc(places)}</span></footer><div class="case-artifact-layer">${layout.images.filter(i=>!i.book&&!(layout.embed&&i.id==="297:1276")).map(renderArtifact).join('')}${(arrowPairs[id]||[]).map(()=>`<span class="case-flow-arrow" aria-hidden="true">${icon('next')}</span>`).join('')}</div>${layout.embed?`<iframe class="case-site-preview" src="${esc(layout.embed.src)}" title="${esc(layout.embed.title)}" sandbox="allow-scripts allow-same-origin allow-popups" loading="eager"></iframe>`:''}${id==='mag'?'<article class="journal-artifact case-inline-book"><div class="journal-book" tabindex="0" aria-label="Листать журнал"></div></article>':''}</div>`;
+  desk.innerHTML=`${navigation(id)}<div class="case-canvas" data-case="${id}"><svg class="case-rules" aria-hidden="true"></svg><article class="case-copy"><header class="case-heading"><div class="case-rail" aria-hidden="true"></div><h1><span>${esc(layout.title)}</span></h1></header>${layout.rows.map(row=>renderRow(row,layout)).join('')}${layout.links?`<div class="case-actions">${layout.links.map(link=>`<a href="${esc(link.url)}" style="--action-color:${link.color}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join('')}</div>`:''}</article><footer class="layout-meta"><span>${esc(areas)}</span><span>${esc(places)}</span></footer><div class="case-artifact-layer">${layout.images.filter(i=>!i.book&&!(layout.embed&&i.id==="297:1276")).map(renderArtifact).join('')}${(arrowPairs[id]||[]).map(()=>`<span class="case-flow-arrow" aria-hidden="true">${icon('next')}</span>`).join('')}</div>${layout.embed?`<div class="case-site-preview"></div>`:''}${id==='mag'?'<article class="journal-artifact case-inline-book"><div class="journal-book" tabindex="0" aria-label="Листать журнал"></div></article>':''}</div>`;
   if(id==='mag'){window.mountJournals(desk);window.activateJournal(desk);}
   arrange();
   desk.querySelectorAll('img').forEach(image=>image.addEventListener('load',scheduleArrange,{once:true}));
@@ -284,7 +306,7 @@ window.openCase = function openCase(id,onClose,fromSequence=false){
   function closeCase() {
     if (root.hidden) return;
     if (dialog.open) { closeImage(); return; }
-    root.hidden=true; desk.replaceChildren(); drag=null;
+    root.hidden=true; desk.replaceChildren(); drag=null;document.body.classList.remove('case-open');
     callback?.(); if(opener?.isConnected) opener.focus({preventScroll:true});
   }
   document.getElementById('case-close').onclick=closeCase;
@@ -325,6 +347,7 @@ window.openCase = function openCase(id,onClose,fromSequence=false){
     const artifact=event.target.closest('.layout-artifact');
     if(artifact) artifact.dataset.book ? openBook(artifact) : openImage(artifact);
   });
+  for(const view of [root,dialog,document.getElementById('cv')])view.addEventListener('dblclick',event=>{event.preventDefault();event.stopPropagation();});
   root.addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
   root.addEventListener('keydown',event=>{
     if(dialog.open) return;
@@ -341,8 +364,9 @@ window.openCase = function openCase(id,onClose,fromSequence=false){
   const resumeNav=document.createElement('div');resumeNav.innerHTML=navigation('cv','resume-navigation');
   cv.querySelector('.resume-toolbar').insertBefore(resumeNav,document.getElementById('cv-close'));
   resumeNav.hidden=true;
-  function closeResume(){cv.hidden=true;(resumeSequence?callback:resumeCallback)?.();(resumeSequence?opener:resumeOpener)?.focus({preventScroll:true});}
+  function closeResume(){cv.hidden=true;document.body.classList.remove('case-open');(resumeSequence?callback:resumeCallback)?.();(resumeSequence?opener:resumeOpener)?.focus({preventScroll:true});}
   window.openResume=(onClose,fromSequence=false)=>{
+    document.body.classList.add('case-open');
     resumeSequence=fromSequence;resumeCallback=onClose;resumeOpener=document.activeElement;
     cv.hidden=false;cv.scrollTop=0;cv.classList.add('viewport-resume');resumeNav.hidden=!fromSequence;
     document.getElementById('cv-close').focus({preventScroll:true});

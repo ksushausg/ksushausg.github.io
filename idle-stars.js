@@ -26,7 +26,7 @@ class AvatarStars {
         phase: random(id + 55.1) * Math.PI * 2 });
     }
   }
-  draw({ width, height, dpr, progress, yaw, pitch, modelHeight, time, opacity, reduced }) {
+  draw({ width, height, dpr, progress, yaw, pitch, modelHeight, time, opacity, reduced, spiral, rotation=0, zoom=1, centerY=height/2, panX=0, panY=0 }) {
     const canvas = this.canvas, ctx = this.ctx;
     const w = Math.round(width * dpr), h = Math.round(height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -43,8 +43,14 @@ class AvatarStars {
       const z = -p[0] * sy + p[2] * cy;
       const y = -(p[1] * cx + z * sx) * modelHeight;
       const orbit = reduced ? 0 : Math.sin(local * Math.PI) * (star.seed - .5) * 160;
-      const px = width / 2 + x * (1 - ease) + (star.x * width - width / 2) * ease + orbit;
-      const py = height / 2 + y * (1 - ease) + (star.y * height - height / 2) * ease;
+      let targetX=star.x*width-width/2,targetY=star.y*height-height/2;
+      if(spiral){
+        const sample=PortfolioGeometry.sampleSpiral(spiral,star.seed,(star.x-.5)*1.5);
+        const point=PortfolioGeometry.spiralPoint(spiral,sample,rotation,zoom);
+        targetX=point.x;targetY=point.y;
+      }
+      const px=width/2+panX+x*(1-ease)+targetX*ease+orbit;
+      const py=centerY+panY+y*(1-ease)+targetY*ease;
       const twinkle = reduced ? .8 : .65 + .35 * Math.sin(time * .8 + star.phase) ** 2;
       ctx.globalAlpha = opacity * Math.min(1, local * 12) * twinkle * (.4 + .6 * ease);
       ctx.beginPath(); ctx.arc(px, py, star.size, 0, Math.PI * 2); ctx.fill();

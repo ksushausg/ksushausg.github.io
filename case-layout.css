@@ -1,4 +1,7 @@
 /* The complete case is composed inside the viewport; no cell can grow the page. */
+#case,#cv,.image-lightbox{touch-action:manipulation}
+body.case-open>.chrome,body.case-open>#stage,body.case-open>#avatar-stars{visibility:hidden}
+.case-site-preview>img,.case-site-preview>iframe{display:block;width:100%;height:100%;object-fit:contain;border:0}
 #case.layout-case{overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);animation:none}
 #case.layout-case #desk{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0;margin:0;cursor:default;user-select:text;-webkit-user-select:text;transition:opacity .2s}
 #case.layout-case .cv-zoom{display:none}
