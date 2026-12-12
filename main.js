@@ -139,8 +139,8 @@
   // ---------- Faceted GLB avatar; original textured scans remain supported. ----------
   const gl = core.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
   let mesh = null, avatarStars = null;
-  (async function loadScan() {
-    if (!gl || typeof MODEL_B64 === 'undefined') return;
+  async function loadScan() {
+    if (mesh || !gl || typeof MODEL_B64 === 'undefined') return;
     try {
       const raw = Uint8Array.from(atob(MODEL_B64), ch => ch.charCodeAt(0)), dv = new DataView(raw.buffer);
       const jl = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(raw.subarray(20, 20 + jl))), bin = 20 + jl + 8;
@@ -220,7 +220,9 @@
       mesh = { decay: gl.getUniformLocation(pr, 'decay'), n: I.length, r: gl.getUniformLocation(pr, 'r'), s: gl.getUniformLocation(pr, 's') };
       avatarStars = new AvatarStars(P, I, rnd);
     } catch (err) { console.warn('scan not loaded', err); }
-  })();
+  }
+  addEventListener('portfolio-model-ready',loadScan,{once:true});
+  loadScan();
 
   // ---------- состояние ----------
   let W = 0, H = 0, R = 0, KS = 1, dpr = 1, CW = 0, CH = 0, fieldCenterY = 0;
@@ -511,7 +513,7 @@
   $('cvbtn').onclick = () => openCV();
 
   // ---------- резюме: неизменённый экспорт A4 ----------
-  function openCV() { paused = true; setHover(null); openResume(() => { paused = false; }); }
+  async function openCV() { try { await window.portfolioCasesReady; paused = true; setHover(null); openResume(() => { paused = false; }); } catch { window.portfolioShowError(); } }
   window.openCV = openCV;
 
   // ---------- фильтр по областям ----------
@@ -537,5 +539,6 @@
   };
 
   // ---------- кейс: досье (case.js) ----------
-  function openStack(id) { paused = true; setHover(null); openCase(id, () => { paused = false; }); }
+  async function openStack(id) { try { await window.portfolioCasesReady; paused = true; setHover(null); openCase(id, () => { paused = false; }); } catch { window.portfolioShowError(); } }
+  document.body.dataset.portfolioReady='true';
 })();

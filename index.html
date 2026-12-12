@@ -52,16 +52,49 @@
 
 
 
-<script src="model/model-lowpoly.js?v=50"></script>
-<script src="media-data.js?v=82"></script>
-<script src="media.js?v=76"></script>
-<script src="data.js?v=82"></script>
-<script src="case-layouts.js?v=89"></script>
-<script src="case-viewer.js?v=88"></script>
-<script src="scene-geometry.js?v=54"></script>
-<script src="graph-physics.js?v=84"></script>
-<script src="idle-stars.js?v=87"></script>
-<script src="main.js?v=87"></script>
-<script src="book.js?v=71"></script>
+<div id="load-status" role="status" style="position:fixed;left:24px;right:24px;top:44%;z-index:45;text-align:center;font-size:14px;color:#f1f1ee">
+  <p>Загружаю портфолио…</p>
+  <button type="button" hidden style="margin-top:16px;border-bottom:1px solid currentColor" onclick="location.reload()">Попробовать ещё раз</button>
+</div>
+<noscript><p style="position:fixed;top:40%;left:24px;right:24px;text-align:center">Для просмотра кейсов включите JavaScript в браузере.</p></noscript>
+<script>
+(() => {
+  const status=document.getElementById('load-status');
+  window.portfolioShowError=()=>{
+    status.hidden=false;
+    status.querySelector('p').textContent='Не удалось загрузить часть портфолио. Проверьте соединение и попробуйте ещё раз.';
+    status.querySelector('button').hidden=false;
+  };
+  let resolveCases,rejectCases;
+  window.portfolioCasesReady=new Promise((resolve,reject)=>{resolveCases=resolve;rejectCases=reject;});
+  window.portfolioCasesReady.catch(()=>{});
+  function load(src){
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      const timer=setTimeout(()=>reject(new Error('Load timeout: '+src)),15000);
+      script.src=src;script.async=true;
+      script.onload=()=>{clearTimeout(timer);resolve();};
+      script.onerror=()=>{clearTimeout(timer);reject(new Error('Load failed: '+src));};
+      document.head.appendChild(script);
+    });
+  }
+  (async()=>{
+    try {
+      // Only small files needed for the artifact field precede the first frame.
+      for(const src of ['media-data.js?v=82','media.js?v=76','data.js?v=82','scene-geometry.js?v=54','graph-physics.js?v=84','idle-stars.js?v=87','main.js?v=91'])await load(src);
+      if(document.body.dataset.portfolioReady!=='true')throw new Error('Artifact field did not start');
+      status.hidden=true;
+      // The avatar is optional: its transfer never blocks cards or case controls.
+      load('model/model-lowpoly.js?v=50').then(()=>dispatchEvent(new Event('portfolio-model-ready'))).catch(err=>console.warn('Optional avatar unavailable',err));
+      for(const src of ['case-layouts.js?v=89','case-viewer.js?v=88','book.js?v=71'])await load(src);
+      resolveCases();
+    } catch(err) {
+      rejectCases(err);
+      if(document.body.dataset.portfolioReady!=='true')window.portfolioShowError();
+      console.warn('Portfolio load failed',err);
+    }
+  })();
+})();
+</script>
 </body>
 </html>
