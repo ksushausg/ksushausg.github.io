@@ -194,8 +194,9 @@
           float fill=max(0.0,dot(n,normalize(vec3(.7,.1,-.8))));
           vColor=color*(.72+.35*key+.12*fill);` : 'v=uv;'}
         gl_Position=vec4(x*s.x,y*s.y,-z2,1.0);}`));
+      // High precision keeps the dust threshold uniform across screen coordinates.
       // Fine screen-space dust: never remove whole mesh triangles.
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float;uniform mediump float decay;
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform float decay;
         ${hasColors ? 'varying mediump vec3 vColor;' : 'uniform sampler2D t;varying vec2 v;'}
         void main(){vec2 cell=floor(gl_FragCoord.xy/1.25);
         float dust=fract(52.9829189*fract(dot(cell,vec2(0.06711056,0.00583715))));
