@@ -45,7 +45,7 @@ class AvatarStars {
       if(spiral){
         if(star.arm){
           const sample=PortfolioGeometry.sampleSpiral(spiral,star.seed);
-          sample.r+=star.spread*Math.min(width,height)*.075;
+          sample.r+=star.spread*Math.min(width,height)*.0675;
           const point=PortfolioGeometry.spiralPoint(spiral,sample,rotation,zoom);
           targetX=point.x;targetY=point.y;
         }else{

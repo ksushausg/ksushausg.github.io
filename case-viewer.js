@@ -202,6 +202,7 @@ function arrange() {
       const box=paper?{left:railW+pad,right:copyW-pad,top:yCopy(r?.y||layout.header)+pad,bottom:yCopy(r?r.y+r.height:layout.footerY)-pad}:
         {left:gallery.x+pad,right:gallery.x+gallery.w-pad,top:galleryY(bands[band])+pad,bottom:galleryY(bands[band+1])-pad};
       if(!portrait&&!paper&&box.top<60)box.top=60;
+      if(!paper&&caseID==='serendipity')box.bottom-=Math.max(32,gallery.h*.04);
       groups.set(key,{items:[],box,paper});
     }
     groups.get(key).items.push(data);
