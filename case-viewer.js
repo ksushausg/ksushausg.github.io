@@ -233,10 +233,11 @@ function arrange() {
     const mobile=W<=760,mode=mobile?'snapshot':'live';
     if(embed.dataset.mode!==mode){
       const media=document.createElement(mobile?'img':'iframe');
-      media.src=mobile?'assets/cases/sovety-website.webp':layout.embed.src;
+      media.src=mobile?'assets/cases/sovety-website.webp':window.portfolioFetchDocument?'about:blank':layout.embed.src;
       if(mobile)media.alt='Первый экран Вредных советов';
       else{media.title=layout.embed.title;media.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups');}
       embed.replaceChildren(media);embed.dataset.mode=mode;embed.style.background=mobile?'#070707':'white';
+      if(!mobile&&window.portfolioFetchDocument)window.portfolioFetchDocument(layout.embed.src).then(html=>{if(media.isConnected)media.srcdoc=html;}).catch(()=>{media.title='Не удалось загрузить превью';});
     }
     const inset=pad*2,top=portrait?gallery.y+inset:60;
     Object.assign(embed.style,{left:`${gallery.x+inset}px`,top:`${top}px`,width:`${gallery.w-inset*2}px`,height:`${(portrait?gallery.y+gallery.h:H)-top-inset}px`});
@@ -328,7 +329,7 @@ window.openCase = function openCase(id,onClose,fromSequence=false){
   const areas=(CASE_AREAS[id]||[]).map(key=>AREAS[key].name).join(', ');
   const places=caseInstitutions(id).map(key=>INSTS[key]).filter(Boolean).join(', ');
   desk.className='case-layout-desk';
-  desk.innerHTML=`${navigation(id)}<div class="case-canvas" data-case="${id}"><svg class="case-rules" aria-hidden="true"></svg><article class="case-copy"><header class="case-heading"><div class="case-rail" aria-hidden="true"></div><h1><span>${esc(layout.title)}</span></h1></header>${layout.rows.map(row=>renderRow(row,layout)).join('')}${layout.links?`<div class="case-actions">${layout.links.map(link=>`<a href="${esc(link.url)}" style="--action-color:${link.color}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join('')}</div>`:''}</article><footer class="layout-meta"><span>${esc(areas)}</span><span>${esc(places)}</span></footer><div class="case-artifact-layer">${layout.images.filter(i=>!i.book&&!(layout.embed&&i.id==="297:1276")).map(renderArtifact).join('')}${(arrowPairs[id]||[]).map(()=>`<span class="case-flow-arrow" aria-hidden="true">${icon('next')}</span>`).join('')}</div>${layout.embed?`<div class="case-site-preview"></div>`:''}${id==='mag'?'<article class="journal-artifact case-inline-book"><div class="journal-book" tabindex="0" aria-label="Листать журнал"></div></article>':''}</div>`;
+  desk.innerHTML=`${navigation(id)}<div class="case-canvas" data-case="${id}"><svg class="case-rules" aria-hidden="true"></svg><article class="case-copy"><header class="case-heading"><div class="case-rail" aria-hidden="true"></div><h1><span>${esc(layout.title)}</span></h1></header>${layout.rows.map(row=>renderRow(row,layout)).join('')}${layout.links?`<div class="case-actions">${layout.links.map(link=>`<a href="${esc(window.portfolioProjectURL?.(link.url)||link.url)}" style="--action-color:${link.color}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join('')}</div>`:''}</article><footer class="layout-meta"><span>${esc(areas)}</span><span>${esc(places)}</span></footer><div class="case-artifact-layer">${layout.images.filter(i=>!i.book&&!(layout.embed&&i.id==="297:1276")).map(renderArtifact).join('')}${(arrowPairs[id]||[]).map(()=>`<span class="case-flow-arrow" aria-hidden="true">${icon('next')}</span>`).join('')}</div>${layout.embed?`<div class="case-site-preview"></div>`:''}${id==='mag'?'<article class="journal-artifact case-inline-book"><div class="journal-book" tabindex="0" aria-label="Листать журнал"></div></article>':''}</div>`;
   if(id==='mag'){window.mountJournals(desk);window.activateJournal(desk);}
   arrange();
   desk.querySelectorAll('img').forEach(image=>image.addEventListener('load',scheduleArrange,{once:true}));

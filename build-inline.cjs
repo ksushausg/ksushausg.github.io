@@ -1,8 +1,8 @@
-// Rebuild index.html after changing application JS: node build-inline.cjs
+// Rebuild portfolio.html after changing application JS: node build-inline.cjs
 // Terser is optional; without it the same scripts are embedded unminified.
 const fs=require('fs'),vm=require('vm'),zlib=require('zlib');
 (async()=>{
- const files=['media-data.js','media.js','data.js','case-layouts.js','case-viewer.js','scene-geometry.js','graph-physics.js','idle-stars.js','main.js','book.js'];
+ const files=['delivery-runtime.js','media-data.js','media.js','data.js','case-layouts.js','case-viewer.js','scene-geometry.js','graph-physics.js','idle-stars.js','main.js','book.js'];
  let code=files.map(f=>fs.readFileSync(f,'utf8')).join('\n;\n');
  try{const terser=require('terser');code=(await terser.minify(code,{compress:true,mangle:true})).code;}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;}
 
@@ -53,12 +53,15 @@ const fs=require('fs'),vm=require('vm'),zlib=require('zlib');
  const status=document.getElementById('load-status');
  if(document.body.dataset.portfolioReady==='true'){status.hidden=true;}
  else window.portfolioShowError();
- const model=document.createElement('script');model.src='model/model-lowpoly.js?v=50';model.async=true;
- model.onload=()=>dispatchEvent(new Event('portfolio-model-ready'));
- model.onerror=()=>console.warn('Optional avatar unavailable');
- document.head.appendChild(model);
+ const readyModel=()=>dispatchEvent(new Event('portfolio-model-ready'));
+ if(window.portfolioFetchText){
+  window.portfolioFetchText('model/model-lowpoly.js').then(code=>{const model=document.createElement('script');model.textContent=code;document.head.appendChild(model);readyModel();}).catch(error=>console.warn('Optional avatar unavailable',error));
+ }else{
+  const model=document.createElement('script');model.src='model/model-lowpoly.js?v=50';model.async=true;model.onload=readyModel;document.head.appendChild(model);
+ }
 `;
  html+='<!-- portfolio-inline -->\n'+ui+'<script>\n(()=>{'+bootstrap+'})();\n</script>\n<script>\ntry{\n'+code.replace(/<\/script/gi,'<\\/script')+'\n}catch(error){window.portfolioShowError();console.error(error);}\n</script>\n<script>\n(()=>{'+finish.replace('clearTimeout(guard);','')+'})();\n</script>\n</body>\n</html>\n';
- fs.writeFileSync('index.html',html);
+ fs.writeFileSync('portfolio.html',html);
+ fs.writeFileSync('loading-galaxy.svg',svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
  console.log(JSON.stringify({inlineScripts:files.length,htmlBytes:Buffer.byteLength(html),gzipBytes:zlib.gzipSync(html).length,loaderStars:points.length}));
 })().catch(e=>{console.error(e);process.exitCode=1;});
