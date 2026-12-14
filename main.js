@@ -281,8 +281,8 @@
       gT += ((shape === 2 ? 1 : 0) - gT) * .06;
       const g = gT < .001 ? 0 : gT > .999 ? 1 : gT, e = g * g * (3 - 2 * g);
       const rotationStep = clamp(elapsed / (1000 / 60), .25, 2);
-      // Freeze the entire active composition at close zoom, including the avatar.
-      const rotationPaused = !!drag || (shape === 0 && zf > 1.01) || (shape === 1 && galaxyZoom > 1.01);
+      // Zoom keeps automatic rotation; dragging temporarily takes control.
+      const rotationPaused = !!drag;
       if (!rotationPaused) {
         galaxyAngle += galaxyVelocity * rotationStep;
         galaxyVelocity += (-SPIN - galaxyVelocity) * .03;
