@@ -429,6 +429,11 @@
     const cx=x-W/2,cy=y-fieldCenterY;
     gpx=cx-(cx-gpx)*ratio;gpy=cy-(cy-gpy)*ratio;gz=next;
   }
+  function panBy(dx,dy) {
+    if(shape===2){gpx+=dx;gpy+=dy;}
+    else if(shape===1){galaxyPanX+=dx;galaxyPanY+=dy;}
+    else{planetPanX+=dx;planetPanY+=dy;}
+  }
   function setHover(c) {
     document.body.classList.toggle('graph-hover', !!c && shape === 2);
     if (c === hovered) return;
@@ -459,7 +464,7 @@
         const next=pinchState();
         if(pinch) {
           zoomAt(next.distance/pinch.distance,pinch.x,pinch.y);
-          if(shape===2){gpx+=next.x-pinch.x;gpy+=next.y-pinch.y;}else if(shape===1){galaxyPanX+=next.x-pinch.x;galaxyPanY+=next.y-pinch.y;}else{planetPanX+=next.x-pinch.x;planetPanY+=next.y-pinch.y;}
+          panBy(next.x-pinch.x,next.y-pinch.y);
         }
         pinch=next;
       }
@@ -473,7 +478,7 @@
       if (shape === 2) {
         if (drag.target && e.pointerType!=='touch') { GraphPhysics.wake(cards); const c = drag.target; c.grab = true; c.gx += dx / gz; c.gy += dy / gz; c.vx = c.vy = 0; }
         else { gpx += dx; gpy += dy; }
-      } else if (e.pointerType==='touch'&&(shape===1?galaxyZoom:zf)>1.01) { if(shape===1){galaxyPanX+=dx;galaxyPanY+=dy;}else{planetPanX+=dx;planetPanY+=dy;}
+      } else if (e.pointerType==='touch'&&(shape===1?galaxyZoom:zf)>1.01) { panBy(dx,dy);
       } else if (shape === 1) { galaxyAngle += dx * .005; galaxyVelocity = clamp(dx * .005, -.05, .05); }
       else { ry += dx * .005; rx = clamp(rx - dy * .004, -1.1, 1.1); vry = clamp(dx * .005, -.05, .05); vrx = -dy * .004; }
       drag.x = e.clientX; drag.y = e.clientY;
@@ -493,7 +498,11 @@
   });
   stage.addEventListener('wheel', e => {
     e.preventDefault();
-    zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)),e.clientX,e.clientY);
+    const dx=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?W:1);
+    const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1);
+    // Browsers report a trackpad pinch as Ctrl+wheel; scrolling pans.
+    if(e.ctrlKey)zoomAt(Math.exp(-dy*.01),e.clientX,e.clientY);
+    else{panBy(e.shiftKey&&!dx?-dy:-dx,e.shiftKey&&!dx?0:-dy);setHover(null);}
   }, { passive: false });
   stage.addEventListener('dblclick', e => { if (!cardOf(e.target)) { if (shape === 2) fitGraph(); else if (shape === 1) {galaxyZoom=1;galaxyPanX=galaxyPanY=0;} else {zf=1;planetPanX=planetPanY=0;} } });
   stage.addEventListener('pointercancel', () => { if (drag?.target) drag.target.grab = false; pointers.clear();pinch=null;multiTouch=false;drag = null;stage.classList.remove('drag'); });

@@ -18,7 +18,8 @@ class AvatarStars {
       totalArea += Math.hypot(ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]);
       areas.push(totalArea);
     }
-    const sampleCount = faceCount * Math.max(1, Math.ceil(5500 / faceCount));
+    const surfaceCount = faceCount * Math.max(1, Math.ceil(5500 / faceCount));
+    const sampleCount = surfaceCount + Math.round(surfaceCount * .36 * .35);
     for (let sample = 0; sample < sampleCount; sample++) {
       const id = sample + 1, seed = random(id);
       const area = random(id + 177.1) * totalArea;
@@ -36,7 +37,8 @@ class AvatarStars {
         direction: random(id + 204.9) * Math.PI * 2,
         drift: .5 + random(id + 231.3) * .5,
         x: random(id + 22.9), y: random(id + 35.3),
-        arm: random(id + 14.4) < .64,
+        arm: sample < surfaceCount && random(id + 14.4) < .64,
+        backgroundOnly: sample >= surfaceCount,
         spread: (random(id + 63.8) + random(id + 88.3) + random(id + 113.4) - 1.5) * 1.6,
         size: .28 + Math.pow(random(id + 18.3), 4) * 1.05,
         phase: random(id + 55.1) * Math.PI * 2 });
@@ -52,6 +54,7 @@ class AvatarStars {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
     ctx.fillStyle = '#e9efff';
     for (const star of this.points) {
+      if (star.backgroundOnly && !spiral) continue;
       const local = Math.max(0, Math.min(1, (progress - star.seed * .65) / (1 - star.seed * .65)));
       if (local <= 0) continue;
       const ease = local * local * (3 - 2 * local), p = star.p;
@@ -63,7 +66,7 @@ class AvatarStars {
       if(spiral){
         if(star.arm){
           const sample=PortfolioGeometry.sampleSpiral(spiral,star.position);
-          sample.r+=star.spread*Math.min(width,height)*.06075;
+          sample.r+=star.spread*Math.min(width,height)*.054675;
           const point=PortfolioGeometry.spiralPoint(spiral,sample,rotation,zoom);
           targetX=point.x;targetY=point.y;
         }else{
