@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Проверка портфолио</title><style>body{margin:0;padding:40px 24px;background:#070707;color:#f1f1ee;font:16px/1.5 system-ui,sans-serif;max-width:680px}h1{font-size:24px}button{padding:10px 0;margin:12px 24px 12px 0;background:none;color:inherit;border:0;border-bottom:1px solid;cursor:pointer;font:inherit}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#b9b9bd}p{color:#aaa}</style><h1>Проверка загрузки портфолио</h1><p>Откройте эту страницу без VPN и нажмите «Проверить». Результат можно скопировать и отправить в чат.</p><button id="run">Проверить</button><button id="copy" hidden>Скопировать результат</button><pre id="result" aria-live="polite"></pre><script>
+const out=document.getElementById('result'),button=document.getElementById('run'),copy=document.getElementById('copy');
+async function probe(label,path,headers={}){
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),12000),start=Date.now();
+ try{const response=await fetch(path,{cache:'no-store',signal:stop.signal,headers}),body=await response.arrayBuffer();
+ return label+': HTTP '+response.status+', '+body.byteLength+' байт, '+((Date.now()-start)/1000).toFixed(1)+' с'+(label==='Полная страница'?', завершена: '+new TextDecoder().decode(body).trim().endsWith('</html>'):'');
+ }catch(error){return label+': '+(error.name==='AbortError'?'нет полного ответа за 12 с':error.message);}
+ finally{clearTimeout(timer);}
+}
+button.onclick=async()=>{
+ button.disabled=true;copy.hidden=true;out.textContent='Проверяю…';
+ const stamp=Date.now();const lines=['Проверка '+new Date().toLocaleString('ru-RU'),'Адрес: '+location.host];
+ lines.push(await probe('Короткий файл','connection-probe.txt?check='+stamp));out.textContent=lines.join('\n');
+ for(const [label,path,headers] of [['Начало страницы','index.html?range='+stamp,{'Range':'bytes=0-4095'}],['Код портфолио','main.js?v=91&check='+stamp,{}],['Полная страница','index.html?check='+stamp,{}]]){
+  lines.push(await probe(label,path,headers));out.textContent=lines.join('\n');
+ }
+ button.disabled=false;copy.hidden=false;
+};
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Скопировано';}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(out);s.removeAllRanges();s.addRange(r);copy.textContent='Выделено — скопируйте текст';}};
+</script></html>

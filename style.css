@@ -317,3 +317,6 @@ body[data-shape="2"] .card.num .in,body[data-shape="2"] .card.note .in{backgroun
   .modular-case .blk.pic,.modular-case .comparison,.modular-case .journal-card{padding:0}
 }
 @media(max-height:550px){.modular-case #desk{padding-top:52px;padding-bottom:68px}.modular-case .blk.title{padding:10px 16px}.modular-case .blk h1{font-size:23px}.modular-case .blk{font-size:14px;padding:14px}.modular-case .title dl{font-size:11px}.modular-case .big{font-size:26px}}
+
+.mobile-note{display:none}
+@media(max-width:760px){.chrome.top{flex-wrap:wrap}.mobile-note{display:block;width:100%;flex-basis:100%;font-size:11px;line-height:1.35;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute)}}
