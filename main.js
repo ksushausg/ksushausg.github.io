@@ -185,7 +185,7 @@
       }
       const sh = (type, s) => { const o = gl.createShader(type); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
       const pr = gl.createProgram();
-      gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec3 p;uniform vec4 r;uniform vec2 s;
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec3 p;uniform vec4 r;uniform vec2 s;uniform vec2 o;
         ${hasColors ? 'attribute vec3 color;attribute vec3 normal;varying mediump vec3 vColor;' : 'attribute vec2 uv;varying vec2 v;'}
         void main(){float x=p.x*r.x+p.z*r.y;float z=-p.x*r.y+p.z*r.x;float y=p.y*r.z+z*r.w;float z2=-p.y*r.w+z*r.z;
         ${hasColors ? `float nx=normal.x*r.x+normal.z*r.y;float nz=-normal.x*r.y+normal.z*r.x;
@@ -193,7 +193,7 @@
           float key=max(0.0,dot(n,normalize(vec3(-.5,.7,1.0))));
           float fill=max(0.0,dot(n,normalize(vec3(.7,.1,-.8))));
           vColor=color*(.72+.35*key+.12*fill);` : 'v=uv;'}
-        gl_Position=vec4(x*s.x,y*s.y,-z2,1.0);}`));
+        gl_Position=vec4(x*s.x+o.x,y*s.y+o.y,-z2,1.0);}`));
       // High precision keeps the dust threshold uniform across screen coordinates.
       // Fine screen-space dust: never remove whole mesh triangles.
       gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform float decay;
@@ -218,7 +218,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       }
       gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
-      mesh = { decay: gl.getUniformLocation(pr, 'decay'), n: I.length, r: gl.getUniformLocation(pr, 'r'), s: gl.getUniformLocation(pr, 's') };
+      mesh = { decay: gl.getUniformLocation(pr, 'decay'), n: I.length, r: gl.getUniformLocation(pr, 'r'), s: gl.getUniformLocation(pr, 's'), offset: gl.getUniformLocation(pr, 'o') };
       avatarStars = new AvatarStars(P, I, rnd);
     } catch (err) { console.warn('scan not loaded', err); }
   }
@@ -226,7 +226,7 @@
   loadScan();
 
   // ---------- состояние ----------
-  let W = 0, H = 0, R = 0, KS = 1, dpr = 1, CW = 0, CH = 0, fieldCenterY = 0;
+  let W = 0, H = 0, R = 0, KS = 1, dpr = 1, fieldCenterY = 0;
   const SPIN = reduce ? 0 : .0011;
   let ry = .4, rx = -.1, vry = SPIN, vrx = 0, tX = 0, tY = 0;
   // Galaxy motion and zoom never inherit the planet's orientation or input.
@@ -254,8 +254,8 @@
     R = Math.min(W * .46, H * .4); KS = clamp(Math.min(W, H) / 900, .5, 1.05);
     if (mobile) R = Math.min(R, Math.max(50, (fieldBottom-fieldTop)/2-55));
     canvas.width = W * dpr; canvas.height = H * dpr;
-    CW = Math.round(R * 1.7); CH = Math.round(R * 1.7);
-    core.width = CW * dpr; core.height = CH * dpr; core.style.width = CW + 'px'; core.style.height = CH + 'px';
+    core.width = Math.round(W * dpr); core.height = Math.round(H * dpr);
+    core.style.width = W + 'px'; core.style.height = H + 'px';
     layoutGraph(); layoutRing();
     cards.forEach(c => { c.hx = c.gx; c.hy = c.gy; c.vx = c.vy = 0; c.rest = new Map(); });
     settleGraph();
@@ -373,20 +373,15 @@
       core.style.opacity = co;
       if (avatarStars && co <= 0) avatarStars.ctx.clearRect(0, 0, avatarStars.canvas.width, avatarStars.canvas.height);
       if (mesh && co > 0) {
-        // Expand the drawing surface with the zoom so its edges never clip the model.
-        const modelHeight = Math.min(R * 1.32 * (1 - rT * .58), H * .78, W * .8);
-        const surfaceSize = Math.ceil(Math.max(R * 1.7, modelHeight * 1.35));
-        if (CW !== surfaceSize || CH !== surfaceSize) {
-          CW = CH = surfaceSize;
-          core.width = Math.round(CW * dpr);
-          core.height = Math.round(CH * dpr);
-          core.style.width = CW + 'px';
-          core.style.height = CH + 'px';
-        }
+        const avatar = PortfolioGeometry.avatarFrame({radius:R,zoom:zl,ringMix:rT,width:W,height:H,centerY:fieldCenterY,panX,panY});
+        const modelHeight = avatar.modelHeight;
+        core.style.left = avatar.left + 'px';
+        core.style.top = avatar.top + 'px';
         gl.viewport(0, 0, core.width, core.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         const ya = ry + tY * 1.6, xa = clamp((rx + tX) * .5 * (1 - fl), -.5, .5);
         gl.uniform4f(mesh.r, Math.cos(ya), Math.sin(ya), Math.cos(xa), Math.sin(xa));
-        const hpx = modelHeight; gl.uniform2f(mesh.s, hpx * 2 / CW, hpx * 2 / CH);
+        gl.uniform2f(mesh.s, avatar.scaleX, avatar.scaleY);
+        gl.uniform2f(mesh.offset, avatar.offsetX, avatar.offsetY);
         gl.uniform1f(mesh.decay, particleProgress);
         gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
         if (avatarStars) avatarStars.draw({ width: W, height: H, dpr, progress: particleProgress, yaw: ya, pitch: xa, modelHeight, time: t, opacity: co, reduced: reduce, spiral: shape===1?spiralPattern:null, rotation: galaxyAngle, zoom: galaxyZoom, centerY:fieldCenterY, panX, panY });

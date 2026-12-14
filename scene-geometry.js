@@ -53,6 +53,21 @@ const PortfolioGeometry = (() => {
     return {r: a.r + (b.r - a.r) * mix + band * pattern.band, th: a.th + (b.th - a.th) * mix};
   }
 
+  // The avatar shares the planet's zoom and center. Render only a viewport
+  // sized surface, even when the enlarged planet extends beyond the screen.
+  function avatarFrame({radius, zoom, ringMix, width, height, centerY, panX, panY}) {
+    const modelHeight = radius * 1.32 * zoom * (1 - ringMix * .58);
+    return {
+      modelHeight,
+      left: -width / 2 - panX,
+      top: -centerY - panY,
+      scaleX: modelHeight * 2 / width,
+      scaleY: modelHeight * 2 / height,
+      offsetX: panX * 2 / width,
+      offsetY: 1 - (centerY + panY) * 2 / height
+    };
+  }
+
   // Clip each line to the rendered card bounds, including scale and hover.
   function edgeSegment(a, b, padding = 3) {
     const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
@@ -68,5 +83,5 @@ const PortfolioGeometry = (() => {
     return {x1: ax + dx * start, y1: ay + dy * start, x2: bx - dx * end, y2: by - dy * end};
   }
 
-  return {orderGalaxy, layoutSpiral, spiralPoint, sampleSpiral, edgeSegment};
+  return {orderGalaxy, layoutSpiral, spiralPoint, sampleSpiral, avatarFrame, edgeSegment};
 })();
