@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const stage = $('stage'), scene = $('scene'), canvas = $('links'), ctx = canvas.getContext('2d'), core = $('core');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TAU = Math.PI * 2, PERSP = 1300;
+  const TAU = Math.PI * 2, PERSP = 1300, MAX_ZOOM = 2.3;
   const src = mediaSource;
   const GS = { hub: .82, img: .5, num: .6, cv: .7, note: 1, place: 1.05 };
   const caseIds = Object.keys(CASES);
@@ -415,12 +415,12 @@
   }
   function zoomAt(factor,x,y) {
     if (shape !== 2) {
-      const old=shape===1?galaxyZoom:zf,next=clamp(old*factor,.6,8),ratio=next/old,cx=x-W/2,cy=y-fieldCenterY;
+      const old=shape===1?galaxyZoom:zf,next=clamp(old*factor,.6,MAX_ZOOM),ratio=next/old,cx=x-W/2,cy=y-fieldCenterY;
       if(shape===1){galaxyPanX=cx-(cx-galaxyPanX)*ratio;galaxyPanY=cy-(cy-galaxyPanY)*ratio;galaxyZoom=next;}
       else{planetPanX=cx-(cx-planetPanX)*ratio;planetPanY=cy-(cy-planetPanY)*ratio;zf=next;}
       return;
     }
-    const next=clamp(gz*factor,.45,10),ratio=next/gz;
+    const next=clamp(gz*factor,.45,MAX_ZOOM),ratio=next/gz;
     const cx=x-W/2,cy=y-fieldCenterY;
     gpx=cx-(cx-gpx)*ratio;gpy=cy-(cy-gpy)*ratio;gz=next;
   }
